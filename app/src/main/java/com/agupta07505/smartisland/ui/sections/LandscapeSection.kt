@@ -202,7 +202,7 @@ fun LandscapeSection(
                     circleY = (landscapeHeightDp / 2f - circleSize / 2f)
                         .coerceIn(SmartIslandSettings.MIN_Y_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET)
                     scope.launch { repository.setLandscapeCircleYOffset(circleY) }
-                }) { Text("Centre on the side edge") }
+                }) { Text(stringResource(R.string.ui_centre_on_side_edge)) }
             }
         }
 
@@ -252,7 +252,7 @@ fun LandscapeSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Same size as idle cutout", modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.ui_same_size_idle), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                 Switch(
                     checked = settings.contentPillSameAsIdleLandscape,
                     onCheckedChange = { scope.launch { repository.setContentPillSameAsIdle(true, it) } }
@@ -293,7 +293,7 @@ fun LandscapeSection(
                     pillY = (landscapeHeightDp / 2f - settings.landscapeHeight / 2f)
                         .coerceIn(SmartIslandSettings.MIN_Y_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET)
                     scope.launch { repository.setLandscapePillGeometry(settings.landscapeWidth, settings.landscapeHeight, settings.landscapeXOffset, pillY) }
-                }) { Text("Centre on the side edge") }
+                }) { Text(stringResource(R.string.ui_centre_on_side_edge)) }
             }
 
             GroupDivider()

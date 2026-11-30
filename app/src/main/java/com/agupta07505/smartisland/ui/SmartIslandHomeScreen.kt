@@ -1597,7 +1597,7 @@ private fun WelcomeDialog(
                 }
 
                 TextButton(onClick = onTakeTour, modifier = Modifier.fillMaxWidth()) {
-                    Text("Take a quick tour of the gestures", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ui_tour_gestures), fontWeight = FontWeight.SemiBold)
                 }
             }
         }

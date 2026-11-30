@@ -275,7 +275,7 @@ fun AppShortcutsSection(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Grant Usage Access Permission", fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.ui_grant_usage_access), fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

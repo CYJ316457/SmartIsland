@@ -52,6 +52,8 @@ import com.agupta07505.smartisland.ui.components.CollapsibleCard
 import com.agupta07505.smartisland.util.DemoEvents
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /**
  * Demo tab: a button per island event that puts a sample card on the island, so every cutout, expanded card and
@@ -276,7 +278,7 @@ private fun DemoRow(
             FilledTonalButton(onClick = onShow, enabled = enabled) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Show")
+                Text(stringResource(R.string.ui_show))
             }
         }
     }

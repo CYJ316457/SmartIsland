@@ -43,6 +43,8 @@ import com.agupta07505.smartisland.model.labStages
 import com.agupta07505.smartisland.util.LandscapeDemo
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /**
  * Landscape Lab: plays every landscape situation on the real island (entry, expand, second and third app with both
@@ -142,7 +144,7 @@ fun LandscapeLabSection(notificationRepository: INotificationRepository?) {
                     )
                 }
                 OutlinedButton(onClick = { LandscapeDemo.stop(notificationRepository) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Stop")
+                    Text(stringResource(R.string.ui_stop))
                 }
             } else {
                 Text(
@@ -187,7 +189,7 @@ private fun ChipRow(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterChip(selected = allSelected, onClick = onAll, label = { Text("All") })
+            FilterChip(selected = allSelected, onClick = onAll, label = { Text(stringResource(R.string.ui_all)) })
             options.forEach { (name, label) ->
                 FilterChip(selected = !allSelected && selected == name, onClick = { onPick(name) }, label = { Text(label) })
             }

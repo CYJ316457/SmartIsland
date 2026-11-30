@@ -66,6 +66,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 
 @AndroidEntryPoint
 class SmartIslandOverlayService : AccessibilityService() {
@@ -2219,7 +2220,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         )
         return NotificationCompat.Builder(this, OVERLAY_CHANNEL_ID)
             .setContentTitle("Smart Island is active")
-            .setContentText("Tap to open Smart Island")
+            .setContentText(getString(R.string.ui_tap_to_open_island))
             .setSmallIcon(R.drawable.ic_stat_smart_island)
             .setContentIntent(contentIntent)
             .setOngoing(true)

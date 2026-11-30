@@ -1043,7 +1043,7 @@ private fun NotificationHistoryItemCard(
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.Launch, contentDescription = null, modifier = Modifier.size(12.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Open App", fontSize = 11.sp)
+                    Text(stringResource(R.string.ui_open_app), fontSize = 11.sp)
                 }
 
                 OutlinedButton(
@@ -1053,7 +1053,7 @@ private fun NotificationHistoryItemCard(
                             if (entry.text.isNotBlank()) append(entry.text)
                         }
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        val clip = ClipData.newPlainText("SmartIsland Notification", fullText)
+                        val clip = ClipData.newPlainText(context.getString(R.string.ui_smartisland_notification), fullText)
                         clipboard?.setPrimaryClip(clip)
                         Toast.makeText(context, "Notification text copied", Toast.LENGTH_SHORT).show()
                     },
@@ -1063,7 +1063,7 @@ private fun NotificationHistoryItemCard(
                 ) {
                     Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(12.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Copy", fontSize = 11.sp)
+                    Text(stringResource(R.string.ui_copy), fontSize = 11.sp)
                 }
             }
         }
@@ -1492,14 +1492,14 @@ private fun NotificationDetailDialog(
                         ) {
                             Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Delete Log")
+                            Text(stringResource(R.string.ui_delete_log))
                         }
 
                         Button(
                             onClick = onDismiss,
                             shape = RoundedCornerShape(8.dp)
                         ) {
-                            Text("Close")
+                            Text(stringResource(R.string.ui_close))
                         }
                     }
 
@@ -1510,7 +1510,7 @@ private fun NotificationDetailDialog(
                     ) {
                         Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Delete All from ${entry.appName}", fontSize = 12.sp)
+                        Text(stringResource(R.string.ui_delete_all_from, entry.appName), fontSize = 12.sp)
                     }
                 }
             }

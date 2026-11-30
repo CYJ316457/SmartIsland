@@ -46,6 +46,8 @@ import com.agupta07505.smartisland.util.UnlockTypeTracker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun FaceUnlockSection(
@@ -107,12 +109,12 @@ fun FaceUnlockSection(
                 FilterChip(
                     selected = mode == FaceUnlockMode.FaceOnly,
                     onClick = { scope.launch { repository.setFaceUnlockMode(FaceUnlockMode.FaceOnly.id) } },
-                    label = { Text("Face unlock only") }
+                    label = { Text(stringResource(R.string.ui_face_unlock_only)) }
                 )
                 FilterChip(
                     selected = mode == FaceUnlockMode.Any,
                     onClick = { scope.launch { repository.setFaceUnlockMode(FaceUnlockMode.Any.id) } },
-                    label = { Text("Any unlock") }
+                    label = { Text(stringResource(R.string.ui_any_unlock)) }
                 )
             }
             Text(
@@ -151,7 +153,7 @@ fun FaceUnlockSection(
                                 }
                             }
                         }
-                    ) { Text("Start") }
+                    ) { Text(stringResource(R.string.ui_start)) }
                 } else {
                     Button(
                         enabled = !busy,
@@ -196,12 +198,12 @@ fun FaceUnlockSection(
                                     "Unlocks: $unlockSummary."
                             }
                         }
-                    ) { Text("Stop") }
+                    ) { Text(stringResource(R.string.ui_stop)) }
                 }
                 OutlinedButton(
                     enabled = captureText != null && !capturing,
                     onClick = { saveLauncher.launch("smartisland_face_unlock_capture.txt") }
-                ) { Text("Save capture") }
+                ) { Text(stringResource(R.string.ui_save_capture)) }
             }
             status?.let {
                 Text(
@@ -220,17 +222,17 @@ internal fun FaceStyleChips(selected: String, onSelect: (String) -> Unit) {
         FilterChip(
             selected = selected == "square_tick",
             onClick = { onSelect("square_tick") },
-            label = { Text("Expanded") }
+            label = { Text(stringResource(R.string.ui_expanded)) }
         )
         FilterChip(
             selected = selected != "cutout" && selected != "square_tick",
             onClick = { onSelect("square") },
-            label = { Text("Mix") }
+            label = { Text(stringResource(R.string.ui_mix)) }
         )
         FilterChip(
             selected = selected == "cutout",
             onClick = { onSelect("cutout") },
-            label = { Text("Cutout") }
+            label = { Text(stringResource(R.string.ui_cutout)) }
         )
     }
 }

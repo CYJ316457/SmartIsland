@@ -288,7 +288,7 @@ fun AppPickerDialog(
             TextButton(
                 onClick = onDismiss
             ) {
-                Text("Done", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.ui_done), fontWeight = FontWeight.Bold)
             }
         }
     )

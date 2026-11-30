@@ -45,6 +45,8 @@ import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /**
  * Exempt apps: while one of the chosen apps is in the foreground the island is totally off (no pill, no widgets, no
@@ -77,7 +79,7 @@ fun ExemptAppsCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (exempt.isEmpty()) {
-            Text("No app selected.", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.ui_no_app_selected), style = MaterialTheme.typography.bodyMedium)
         } else {
             exempt.sortedBy { (labels[it] ?: it).lowercase() }.forEach { pkg ->
                 Row(
@@ -94,7 +96,7 @@ fun ExemptAppsCard(
                             )
                         }
                     }
-                    TextButton(onClick = { scope.launch { repository.setIslandExemptApp(landscape, pkg, false) } }) { Text("Remove") }
+                    TextButton(onClick = { scope.launch { repository.setIslandExemptApp(landscape, pkg, false) } }) { Text(stringResource(R.string.ui_remove)) }
                 }
                 if (!landscape) {
                     val isStatic = pkg in staticApps
@@ -102,18 +104,18 @@ fun ExemptAppsCard(
                         FilterChip(
                             selected = !isStatic,
                             onClick = { scope.launch { repository.setIslandExemptStatic(pkg, false) } },
-                            label = { Text("Island off") }
+                            label = { Text(stringResource(R.string.ui_island_off)) }
                         )
                         FilterChip(
                             selected = isStatic,
                             onClick = { scope.launch { repository.setIslandExemptStatic(pkg, true) } },
-                            label = { Text("Static island") }
+                            label = { Text(stringResource(R.string.ui_static_island)) }
                         )
                     }
                 }
             }
         }
-        OutlinedButton(onClick = { picking = true }) { Text("Select apps") }
+        OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.ui_select_apps)) }
     }
 
     if (picking) {
@@ -131,7 +133,7 @@ fun ExemptAppsCard(
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        placeholder = { Text("Search apps") },
+                        placeholder = { Text(stringResource(R.string.ui_search_apps)) },
                         modifier = Modifier.fillMaxWidth()
                     )
                     LazyColumn(modifier = Modifier.heightIn(max = 360.dp).padding(top = 8.dp)) {
@@ -154,7 +156,7 @@ fun ExemptAppsCard(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { picking = false }) { Text("Done", fontWeight = FontWeight.Bold) } }
+            confirmButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.ui_done), fontWeight = FontWeight.Bold) } }
         )
     }
 }

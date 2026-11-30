@@ -617,7 +617,7 @@ fun PermissionsSection(
                             shape = RoundedCornerShape(10.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                         ) {
-                            Text("Fix Kills", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.ui_fix_kills), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

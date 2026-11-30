@@ -43,6 +43,8 @@ import java.util.Date
 import java.util.Locale
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /**
  * Diagnostic log: switch recording on, reproduce the problem (a WhatsApp or VoIP call that the island did not pick
@@ -148,11 +150,11 @@ fun DiagnosticsSection(
                     Button(onClick = {
                         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
                         exportLauncher.launch("smartisland_log_$stamp.txt")
-                    }) { Text("Export log") }
+                    }) { Text(stringResource(R.string.ui_export_log)) }
                     OutlinedButton(onClick = {
                         AppLogRecorder.clear(context)
                         entryCount = AppLogRecorder.getLogCount()
-                    }) { Text("Clear") }
+                    }) { Text(stringResource(R.string.ui_clear)) }
                 }
             }
         }

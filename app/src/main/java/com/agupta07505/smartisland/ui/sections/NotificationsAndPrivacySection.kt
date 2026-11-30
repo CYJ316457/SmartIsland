@@ -1601,7 +1601,7 @@ fun NotificationsAndPrivacySection(
                 },
                 confirmButton = {
                     TextButton(onClick = { showAppManagerDialog = false }) {
-                        Text("Done", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.ui_done), fontWeight = FontWeight.Bold)
                     }
                 }
             )
@@ -1814,7 +1814,7 @@ fun NotificationsAndPrivacySection(
                 },
                 confirmButton = {
                     TextButton(onClick = { selectedAppForOptions = null }) {
-                        Text("Done", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.ui_done), fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
