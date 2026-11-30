@@ -27,6 +27,8 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.agupta07505.smartisland.R
+import com.agupta07505.smartisland.ui.labelRes
+import com.agupta07505.smartisland.ui.shortLabelRes
 import com.agupta07505.smartisland.model.IslandEvent
 import com.agupta07505.smartisland.ui.FeatureDetailSection
 import com.agupta07505.smartisland.ui.StudioTab
@@ -104,11 +106,11 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     IslandEvent.entries.forEach { event ->
         add(
             id = "event.${event.id}",
-            title = event.label,
+            title = str(event.labelRes()),
             target = SearchTarget.Tab(StudioTab.Studio),
             screen = home,
             icon = iconFor(event),
-            keywords = listOf(event.shortLabel, event.group, "event", "switch", "toggle", "show"),
+            keywords = listOf(str(event.shortLabelRes()), event.group, "event", "switch", "toggle", "show"),
             rowKey = eventSearchKey(event)
         )
     }

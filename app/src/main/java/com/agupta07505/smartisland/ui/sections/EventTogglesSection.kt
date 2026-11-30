@@ -15,6 +15,8 @@ import androidx.compose.material.icons.rounded.CloseFullscreen
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.ui.res.stringResource
 import com.agupta07505.smartisland.R
+import com.agupta07505.smartisland.ui.eventGroupRes
+import com.agupta07505.smartisland.ui.shortLabelRes
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Spacer
@@ -178,9 +180,9 @@ fun EventTogglesSection(
 
             val onCount = events.count { isOn(it) }
             CollapsibleCard(
-                title = group,
+                title = stringResource(eventGroupRes(group)),
                 stateKey = "events_${if (landscape) "land" else "port"}_$group",
-                summary = "$onCount of ${events.size} on",
+                summary = stringResource(R.string.ev_group_summary, onCount, events.size),
                 icon = iconFor(events.first()),
                 initiallyExpanded = groupIndex == 0,
                 searchKeyPrefix = "event.$group.",
@@ -226,7 +228,7 @@ fun EventTogglesSection(
                         ) {
                             rowEvents.forEach { event ->
                                 EventTile(
-                                    title = event.shortLabel,
+                                    title = stringResource(event.shortLabelRes()),
                                     icon = iconFor(event),
                                     checked = isOn(event),
                                     autoExpand = if (event.canSwitchAutoExpand) settings.isEventAutoExpand(event.id) else null,

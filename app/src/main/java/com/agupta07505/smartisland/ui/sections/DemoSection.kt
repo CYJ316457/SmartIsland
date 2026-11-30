@@ -54,6 +54,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.agupta07505.smartisland.R
+import com.agupta07505.smartisland.ui.labelRes
 
 /**
  * Demo tab: a button per island event that puts a sample card on the island, so every cutout, expanded card and
@@ -138,8 +139,8 @@ fun DemoSection(
                     val showing = if (event == IslandEvent.FACE_UNLOCK) faceIdState.active else DemoEvents.keyFor(event) in showingKeys
                     val off = !settings.isEventEnabled(event.id)
                     DemoRow(
-                        title = if (event == IslandEvent.FACE_UNLOCK) "Face ID expanded / mix (no face found)" else event.label,
-                        subtitle = if (off) "Switched off on the Home tab" else null,
+                        title = if (event == IslandEvent.FACE_UNLOCK) stringResource(R.string.demo_faceid_expanded) else stringResource(event.labelRes()),
+                        subtitle = if (off) stringResource(R.string.demo_switched_off) else null,
                         event = event,
                         showing = showing,
                         enabled = notificationRepository != null || event == IslandEvent.FACE_UNLOCK,

@@ -793,8 +793,8 @@ private fun MasterPowerCard(
                     .padding(bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SetupChip("Accessibility", overlayGranted, onSetupPermissionsClick)
-                SetupChip("Notifications", notificationGranted, onSetupPermissionsClick)
+                SetupChip(stringResource(R.string.diag_accessibility), overlayGranted, onSetupPermissionsClick)
+                SetupChip(stringResource(R.string.diag_notifications), notificationGranted, onSetupPermissionsClick)
             }
             Box(
                 modifier = Modifier
