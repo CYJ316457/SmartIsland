@@ -36,16 +36,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
 /** "7.5 s" style text for a value in milliseconds. Whole seconds drop the decimal. */
-internal fun formatSeconds(ms: Float): String {
+internal fun formatSeconds(ms: Float, unit: String = "s"): String {
     val tenths = (ms / 100f).roundToInt()
     val whole = tenths / 10
     val frac = tenths % 10
-    return if (frac == 0) "$whole s" else "$whole.$frac s"
+    return if (frac == 0) "$whole $unit" else "$whole.$frac $unit"
 }
 
-internal fun formatMinutes(minutes: Float): String {
+internal fun formatMinutes(minutes: Float, unit: String, never: String): String {
     val m = minutes.roundToInt()
-    return if (m <= 0) "Never" else "$m min"
+    return if (m <= 0) never else "$m $unit"
 }
 
 /** Rounds [value] to the nearest multiple of [step] and keeps it inside [min]..[max]. */
@@ -61,6 +61,9 @@ fun TimingSection(
     settings: SmartIslandSettings,
     repository: SmartIslandSettingsRepository
 ) {
+    val minuteUnit = stringResource(R.string.l10n_unit_minute)
+    val secondUnit = stringResource(R.string.l10n_unit_second)
+    val neverLabel = stringResource(R.string.timing_never)
     val scope = rememberCoroutineScope()
     val neverText = stringResource(R.string.timing_never)
 
@@ -89,7 +92,7 @@ fun TimingSection(
                     step = 500,
                     onCommit = { scope.launch { repository.setIdleTimeoutMs(it) } },
                     valueText = { ms ->
-                        if (ms.roundToInt() >= SmartIslandSettings.IDLE_TIMEOUT_NEVER_MS) neverText else formatSeconds(ms)
+                        if (ms.roundToInt() >= SmartIslandSettings.IDLE_TIMEOUT_NEVER_MS) neverText else formatSeconds(ms, secondUnit)
                     }
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
@@ -134,7 +137,7 @@ fun TimingSection(
                     min = 0,
                     max = SmartIslandSettings.MAX_TRANSFER_EXPIRY_MINUTES,
                     step = 5,
-                    valueText = ::formatMinutes,
+                    valueText = { formatMinutes(it, minuteUnit, neverLabel) },
                     onCommit = { scope.launch { repository.setTransferExpiryMinutes(it) } }
                 )
             }
@@ -159,10 +162,11 @@ private fun TimingSlider(
     max: Int,
     step: Int,
     onCommit: (Int) -> Unit,
-    valueText: (Float) -> String = ::formatSeconds
+    valueText: ((Float) -> String)? = null
 ) {
     // Local draft so dragging is smooth and only the final value is written. It follows the
     // stored value again whenever that changes (reset, restore from backup).
+    val secondUnit = stringResource(R.string.l10n_unit_second)
     var draft by remember(stored) { mutableFloatStateOf(stored.toFloat()) }
     Column(modifier = Modifier.searchAnchor(searchKey)) {
         SliderSettingItem(
@@ -170,7 +174,7 @@ private fun TimingSlider(
             value = draft,
             range = min.toFloat()..max.toFloat(),
             step = step.toFloat(),
-            valueText = valueText,
+            valueText = valueText ?: { formatSeconds(it, secondUnit) },
             onValueChange = { draft = snapToStep(it, step.toFloat(), min.toFloat(), max.toFloat()) },
             onValueChangeFinished = { onCommit(draft.roundToInt()) }
         )

@@ -63,6 +63,7 @@ import com.agupta07505.smartisland.model.IslandNotification
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun BluetoothExpanded(
@@ -71,8 +72,8 @@ fun BluetoothExpanded(
     onCollapse: () -> Unit,
     settings: SmartIslandSettings = SmartIslandSettings.Default
 ) {
-    val deviceName = notification?.title?.ifBlank { null } ?: "Bluetooth Device"
-    val statusText = notification?.text?.ifBlank { null } ?: "Connected"
+    val deviceName = notification?.title?.ifBlank { null } ?: stringResource(R.string.color_bluetooth_device)
+    val statusText = notification?.text?.ifBlank { null } ?: stringResource(R.string.expanded_bluetooth_connected)
 
     val batteryLevel = remember(notification?.text, notification?.progress) {
         notification?.let { notif ->
@@ -116,7 +117,7 @@ fun BluetoothExpanded(
             ) {
                 Icon(
                     imageVector = connectivityLeadingIcon(notification?.category),
-                    contentDescription = "Connection",
+                    contentDescription = stringResource(R.string.ui_connection),
                     tint = accent,
                     modifier = Modifier.size(24.dp)
                 )
@@ -144,7 +145,7 @@ fun BluetoothExpanded(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = if (settings.showBluetoothBattery && batteryLevel != null && !lost) "Connected" else statusText,
+                            text = if (settings.showBluetoothBattery && batteryLevel != null && !lost) stringResource(R.string.expanded_bluetooth_connected) else statusText,
                             color = if (lost) accent else LocalIslandPalette.current.success,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
@@ -261,7 +262,7 @@ fun BluetoothExpanded(
                         ) {
                             Icon(
                                 imageVector = batteryIcon,
-                                contentDescription = "Battery Level",
+                                contentDescription = stringResource(R.string.ui_battery_level),
                                 tint = batteryColor,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -284,7 +285,7 @@ fun BluetoothExpanded(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Headphones,
-                            contentDescription = "Earbuds",
+                            contentDescription = stringResource(R.string.ui_earbuds),
                             tint = Color(settings.bluetoothColor),
                             modifier = Modifier.size(24.dp)
                         )
@@ -294,7 +295,7 @@ fun BluetoothExpanded(
         } else {
             Image(
                 painter = painterResource(id = R.drawable.ic_bluetooth_device),
-                contentDescription = "Bluetooth Device Image",
+                contentDescription = stringResource(R.string.ui_bluetooth_device_image),
                 modifier = Modifier
                     .size(46.dp)
                     .clip(RoundedCornerShape(12.dp))

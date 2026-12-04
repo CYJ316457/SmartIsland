@@ -7,6 +7,8 @@
 
 package com.agupta07505.smartisland.util
 
+import com.agupta07505.smartisland.R
+
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -15,7 +17,7 @@ import android.widget.Toast
 /** Swallows a missing or OEM-restricted destination instead of crashing. */
 fun Context.safeStartActivity(
     intent: Intent,
-    errorMessage: String? = "This setting is not available on your device.",
+    errorMessage: String? = getString(R.string.l10n_setting_unavailable),
     fallbackIntent: Intent? = null
 ): Boolean {
     fun launch(candidate: Intent): Boolean {

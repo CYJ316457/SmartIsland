@@ -7,6 +7,8 @@
 
 package com.agupta07505.smartisland.model
 
+import androidx.annotation.StringRes
+import com.agupta07505.smartisland.R
 import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
@@ -121,12 +123,17 @@ data class WeatherExtras(
 sealed interface WeatherSlotFace {
     object Empty : WeatherSlotFace
     data class Icon(val look: WeatherLook, val isDay: Boolean) : WeatherSlotFace
-    data class Text(val text: String) : WeatherSlotFace
+
+    /** [res] is a string resource; the renderer resolves it, so model code stays context-free. */
+    data class Text(val res: Int, val text: String? = null) : WeatherSlotFace {
+        constructor(text: String) : this(0, text)
+    }
 }
 
 data class WeatherSlots(val left: WeatherSlotFace, val right: WeatherSlotFace)
 
-data class WeatherStat(val label: String, val value: String)
+/** [labelRes] is the label's string resource; [suffixRes] (0 = none) formats [value] with its level word. */
+data class WeatherStat(val labelRes: Int, val value: String, @StringRes val suffixRes: Int = 0)
 
 /** Turns the weather service's answers into a [WeatherSnapshot]. */
 object WeatherParser {
@@ -216,7 +223,7 @@ object WeatherDisplay {
                 WeatherSlotFace.Text(temp),
                 feelsText(s, fahrenheit)?.let { WeatherSlotFace.Text(it) } ?: WeatherSlotFace.Empty
             )
-            WeatherPill.TEXT -> WeatherSlots(WeatherSlotFace.Empty, WeatherSlotFace.Text(shortName(look, s.isDay)))
+            WeatherPill.TEXT -> WeatherSlots(WeatherSlotFace.Empty, WeatherSlotFace.Text(shortNameRes(look, s.isDay)))
             else -> WeatherSlots(WeatherSlotFace.Icon(look, s.isDay), WeatherSlotFace.Text(temp))
         }
     }
@@ -233,14 +240,15 @@ object WeatherDisplay {
         }
 
     /** At most five letters: the pill's value slot is narrow. */
-    fun shortName(look: WeatherLook, isDay: Boolean): String = when (look) {
-        WeatherLook.Clear -> if (isDay) "Sunny" else "Clear"
-        WeatherLook.PartlyCloudy -> "Fair"
-        WeatherLook.Cloudy -> "Cloud"
-        WeatherLook.Fog -> "Fog"
-        WeatherLook.Rain -> "Rain"
-        WeatherLook.Snow -> "Snow"
-        WeatherLook.Storm -> "Storm"
+    @StringRes
+    fun shortNameRes(look: WeatherLook, isDay: Boolean): Int = when (look) {
+        WeatherLook.Clear -> if (isDay) R.string.weather_short_sunny else R.string.weather_short_clear
+        WeatherLook.PartlyCloudy -> R.string.weather_short_fair
+        WeatherLook.Cloudy -> R.string.weather_short_cloud
+        WeatherLook.Fog -> R.string.weather_short_fog
+        WeatherLook.Rain -> R.string.weather_short_rain
+        WeatherLook.Snow -> R.string.weather_short_snow
+        WeatherLook.Storm -> R.string.weather_short_storm
     }
 
     /** True when the lookup has to ask again to get what the choices need. */
@@ -285,31 +293,35 @@ object WeatherDisplay {
 
     fun stat(id: String, x: WeatherExtras, fahrenheit: Boolean, is24: Boolean): WeatherStat? = when (id) {
         WeatherReadouts.HIGH_LOW ->
-            WeatherStat("High / Low", IdleWidgets.displayTemp(x.highC, fahrenheit) + " / " + IdleWidgets.displayTemp(x.lowC, fahrenheit))
-        WeatherReadouts.RAIN -> WeatherStat("Rain chance", "${x.rainChancePct}%")
-        WeatherReadouts.HUMIDITY -> WeatherStat("Humidity", "${x.humidityPct}%")
-        WeatherReadouts.UV -> WeatherStat("UV index", "${Math.round(x.uvIndex)} ${uvLabel(x.uvIndex)}")
+            WeatherStat(R.string.weather_stat_high_low, IdleWidgets.displayTemp(x.highC, fahrenheit) + " / " + IdleWidgets.displayTemp(x.lowC, fahrenheit))
+        WeatherReadouts.RAIN -> WeatherStat(R.string.weather_stat_rain_chance, "${x.rainChancePct}%")
+        WeatherReadouts.HUMIDITY -> WeatherStat(R.string.weather_stat_humidity, "${x.humidityPct}%")
+        WeatherReadouts.UV -> WeatherStat(R.string.weather_stat_uv, "${Math.round(x.uvIndex)}", uvSuffixRes(x.uvIndex))
         WeatherReadouts.SUN ->
-            WeatherStat("Sun", "\u2191" + clockText(x.sunriseSec, x.utcOffsetSec, is24) + " \u2193" + clockText(x.sunsetSec, x.utcOffsetSec, is24))
-        WeatherReadouts.AQI -> WeatherStat("Air quality", "${x.aqi} ${aqiLabel(x.aqi)}")
+            WeatherStat(R.string.weather_stat_sun, "\u2191" + clockText(x.sunriseSec, x.utcOffsetSec, is24) + " \u2193" + clockText(x.sunsetSec, x.utcOffsetSec, is24))
+        WeatherReadouts.AQI -> WeatherStat(R.string.weather_stat_aqi, "${x.aqi}", aqiSuffixRes(x.aqi))
         else -> null
     }
 
-    fun uvLabel(uv: Float): String = when (Math.round(uv)) {
-        in Int.MIN_VALUE..2 -> "Low"
-        in 3..5 -> "Moderate"
-        in 6..7 -> "High"
-        in 8..10 -> "Very high"
-        else -> "Extreme"
+    /** Formats the UV value with its level word; the renderer resolves it. */
+    @StringRes
+    private fun uvSuffixRes(uv: Float): Int = when (Math.round(uv)) {
+        in Int.MIN_VALUE..2 -> R.string.uv_low
+        in 3..5 -> R.string.uv_moderate
+        in 6..7 -> R.string.uv_high
+        in 8..10 -> R.string.uv_very_high
+        else -> R.string.uv_extreme
     }
 
-    fun aqiLabel(aqi: Int): String = when {
-        aqi <= 50 -> "Good"
-        aqi <= 100 -> "Moderate"
-        aqi <= 150 -> "Poor"
-        aqi <= 200 -> "Unhealthy"
-        aqi <= 300 -> "Very bad"
-        else -> "Hazardous"
+    /** Formats the AQI value with its level word; the renderer resolves it. */
+    @StringRes
+    private fun aqiSuffixRes(aqi: Int): Int = when {
+        aqi <= 50 -> R.string.aqi_good
+        aqi <= 100 -> R.string.aqi_moderate
+        aqi <= 150 -> R.string.aqi_poor
+        aqi <= 200 -> R.string.aqi_unhealthy
+        aqi <= 300 -> R.string.aqi_very_bad
+        else -> R.string.aqi_hazardous
     }
 
     fun upcomingHours(x: WeatherExtras, nowMs: Long, count: Int = HOURLY_SHOWN): List<HourPoint> =
@@ -335,9 +347,12 @@ object WeatherDisplay {
         }
     }
 
-    fun hourLabel(epochSec: Long, offsetSec: Int, is24: Boolean): String {
+    fun hourLabel(epochSec: Long, offsetSec: Int, is24: Boolean, am: String = "a", pm: String = "p", periodFirst: Boolean = false): String {
         val hour = timeOfDay(epochSec, offsetSec) / 3600
-        return if (is24) String.format(Locale.US, "%02d", hour) else "${if (hour % 12 == 0) 12 else hour % 12}${if (hour < 12) "a" else "p"}"
+        if (is24) return String.format(Locale.US, "%02d", hour)
+        val number = if (hour % 12 == 0) 12 else hour % 12
+        val period = if (hour < 12) am else pm
+        return if (periodFirst) "$period$number" else "$number$period"
     }
 
     fun sameLocalDay(aSec: Long, bSec: Long, offsetSec: Int): Boolean =

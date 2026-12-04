@@ -7,6 +7,8 @@
 
 package com.agupta07505.smartisland.ui.expanded
 
+import com.agupta07505.smartisland.R
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -61,19 +63,24 @@ fun NavigationExpanded(
     val context = LocalContext.current
     val navColor = Color(settings.navigationColor)
 
-    val card = remember(notification) {
+    val card = remember(notification, androidx.compose.ui.platform.LocalConfiguration.current) {
         if (notification == null) {
             NavigationCardText(
-                distance = "In 300 m",
-                instruction = "Turn left onto MG Road",
-                detail = "Stay in the left lane",
-                eta = "24 min remaining \u2022 8.5 km"
+                distance = context.getString(R.string.l10n_in_300_m),
+                instruction = context.getString(R.string.l10n_turn_left_onto_mg_road),
+                detail = context.getString(R.string.l10n_stay_in_the_left_lane),
+                eta = context.getString(R.string.l10n_24_min_remaining_u2022_8_5_km)
             )
         } else {
-            NavigationParser.cardText(notification.title, notification.text)
+            NavigationParser.cardText(
+                notification.title, notification.text,
+                fallbackDistance = context.getString(R.string.l10n_navigation_fallback),
+                navigationLabel = context.getString(R.string.mode_turn_navigation),
+                formatDistance = { context.getString(R.string.l10n_navigation_distance, it) }
+            )
         }
     }
-    val turnDirection = remember(notification) {
+    val turnDirection = remember(notification, androidx.compose.ui.platform.LocalConfiguration.current) {
         if (notification == null) TurnDirection.LEFT
         else NavigationParser.parseTurnDirection("${notification.title} ${notification.text}".lowercase())
     }
@@ -143,7 +150,7 @@ fun NavigationExpanded(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = card.eta.ifEmpty { "Turn-by-turn guidance" },
+                    text = card.eta.ifEmpty { context.getString(R.string.l10n_turn_by_turn_guidance) },
                     color = LocalIslandPalette.current.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

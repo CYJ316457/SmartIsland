@@ -86,12 +86,13 @@ object MediaOutputRules {
         phoneLabel: String,
         castLabel: String,
         wiredLabel: String,
-        headphonesLabel: String = wiredLabel
+        headphonesLabel: String = wiredLabel,
+        bluetoothLabel: String
     ): String {
         val fallback = when (output.kind) {
             MediaOutputKind.Phone -> phoneLabel
             MediaOutputKind.Cast -> castLabel
-            MediaOutputKind.Bluetooth -> "Bluetooth"
+            MediaOutputKind.Bluetooth -> bluetoothLabel
             MediaOutputKind.Headphones -> headphonesLabel
             MediaOutputKind.Usb, MediaOutputKind.Hdmi -> wiredLabel
         }

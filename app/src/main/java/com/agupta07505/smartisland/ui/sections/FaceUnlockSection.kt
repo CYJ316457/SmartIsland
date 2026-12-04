@@ -74,7 +74,7 @@ fun FaceUnlockSection(
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } != null
                 }.getOrDefault(false)
             }
-            Toast.makeText(context, if (ok) "Capture saved" else "Saving failed", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, if (ok) context.getString(R.string.l10n_capture_saved) else context.getString(R.string.l10n_saving_failed), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -87,21 +87,19 @@ fun FaceUnlockSection(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Face ID unlock",
+                text = stringResource(R.string.ui_face_id_unlock),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "What plays the tick after the scan. \"Face unlock only\" reads the system log through Shizuku and needs the " +
-                    "phone's face-unlock success line plus the unlock itself. Without Shizuku only \"Any unlock\" works.",
+                text = stringResource(R.string.ui_face_unlock_tick_desc),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = lastUnlock?.let {
-                    "Last unlock seen in the log: ${it.type.label}, " +
-                        java.text.DateFormat.getTimeInstance().format(java.util.Date(it.atMillis))
-                } ?: "Last unlock seen in the log: none yet (needs Shizuku and the Face ID event on).",
+                    context.getString(R.string.l10n_last_unlock, unlockTypeLabel(context, it.type), java.text.DateFormat.getTimeInstance().format(java.util.Date(it.atMillis)))
+                } ?: context.getString(R.string.l10n_last_unlock_seen_in_the_log_none_yet_needs_shizuku_and_the_face_i),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -118,14 +116,12 @@ fun FaceUnlockSection(
                 )
             }
             Text(
-                text = "Capture face unlock log",
+                text = stringResource(R.string.ui_capture_face_unlock_log),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "1. Tap Start. 2. Lock the phone, wake it and unlock with your face (and once with a finger or PIN). " +
-                    "To record an app unlock instead, open a locked app and unlock it with your face. " +
-                    "3. Come back and tap Stop, then save the file and send it in.",
+                text = stringResource(R.string.ui_capture_face_log_steps),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -135,7 +131,7 @@ fun FaceUnlockSection(
                         enabled = !busy,
                         onClick = {
                             if (!ShizukuManager.hasPermission()) {
-                                status = "Shizuku is not running or not allowed for Smart Island."
+                                status = context.getString(R.string.l10n_shizuku_is_not_running_or_not_allowed_for_smart_island)
                                 return@Button
                             }
                             busy = true
@@ -147,9 +143,9 @@ fun FaceUnlockSection(
                                 if (result.isSuccess) {
                                     capturing = true
                                     captureText = null
-                                    status = "Recording. Unlock with your face now, then come back."
+                                    status = context.getString(R.string.l10n_recording_unlock_with_your_face_now_then_come_back)
                                 } else {
-                                    status = "Could not start: ${result.exceptionOrNull()?.localizedMessage ?: "shell error"}"
+                                    status = context.getString(R.string.l10n_capture_start_error, result.exceptionOrNull()?.localizedMessage ?: context.getString(R.string.l10n_unknown_error))
                                 }
                             }
                         }
@@ -165,7 +161,7 @@ fun FaceUnlockSection(
                                 capturing = false
                                 val dump = result.getOrNull()
                                 if (dump == null) {
-                                    status = "Could not read the log: ${result.exceptionOrNull()?.localizedMessage ?: "shell error"}"
+                                    status = context.getString(R.string.l10n_capture_read_error, result.exceptionOrNull()?.localizedMessage ?: context.getString(R.string.l10n_unknown_error))
                                     return@launch
                                 }
                                 val lines = FaceUnlockLog.extractCapture(dump)
@@ -192,10 +188,15 @@ fun FaceUnlockSection(
                                         appendLine(if (note == null) line else "$line   <<< $note")
                                     }
                                 }
-                                status = "Captured ${lines.size} lines. Face: " +
-                                    "start ${found[FaceUnlockLogEvent.Start] ?: 0}, success ${found[FaceUnlockLogEvent.Success] ?: 0}, " +
-                                    "failure ${found[FaceUnlockLogEvent.Failure] ?: 0}, ended ${found[FaceUnlockLogEvent.End] ?: 0}. " +
-                                    "Unlocks: $unlockSummary."
+                                val displayUnlocks = UnlockType.entries.joinToString("，") {
+                                    context.getString(R.string.l10n_unlock_type_count, unlockTypeLabel(context, it), unlocks[it] ?: 0)
+                                }
+                                status = context.getString(
+                                    R.string.l10n_capture_summary, lines.size,
+                                    found[FaceUnlockLogEvent.Start] ?: 0, found[FaceUnlockLogEvent.Success] ?: 0,
+                                    found[FaceUnlockLogEvent.Failure] ?: 0, found[FaceUnlockLogEvent.End] ?: 0,
+                                    displayUnlocks
+                                )
                             }
                         }
                     ) { Text(stringResource(R.string.ui_stop)) }
@@ -236,3 +237,11 @@ internal fun FaceStyleChips(selected: String, onSelect: (String) -> Unit) {
         )
     }
 }
+
+private fun unlockTypeLabel(context: android.content.Context, type: UnlockType): String = context.getString(
+    when (type) {
+        UnlockType.Face -> R.string.l10n_unlock_face
+        UnlockType.Fingerprint -> R.string.l10n_unlock_fingerprint
+        UnlockType.Credential -> R.string.l10n_unlock_credential
+    }
+)

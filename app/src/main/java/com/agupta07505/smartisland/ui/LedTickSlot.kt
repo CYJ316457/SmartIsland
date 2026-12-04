@@ -105,10 +105,10 @@ private fun ledBatteryIcon(percent: Int, charging: Boolean): LedIcon = when {
     else -> LedIcon.Battery
 }
 
-private fun ledWeatherFace(face: WeatherSlotFace): LedFace = when (face) {
+private fun ledWeatherFace(context: Context, face: WeatherSlotFace): LedFace = when (face) {
     WeatherSlotFace.Empty -> LedFace.Text("")
     is WeatherSlotFace.Icon -> LedFace.Icon(ledWeatherIcon(face.look, face.isDay))
-    is WeatherSlotFace.Text -> LedFace.Text(face.text)
+    is WeatherSlotFace.Text -> LedFace.Text(if (face.res != 0) context.getString(face.res) else face.text.orEmpty())
 }
 
 private fun ledAlarmField(atMs: Long, field: Int): Int =
@@ -119,7 +119,7 @@ private fun ledAlarmField(atMs: Long, field: Int): Int =
 internal fun LedSlot(kind: IdleWidgetKind, frame: IdleWidgetFrame, right: Boolean, config: LedTickConfig) {
     val context = LocalContext.current
     val data = frame.data
-    val locale = Locale.getDefault()
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val is24 = android.text.format.DateFormat.is24HourFormat(context)
     val timeFormat = remember(is24, locale) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm", locale) }
     val hourFormat = remember(is24, locale) { SimpleDateFormat(if (is24) "HH" else "h", locale) }
@@ -153,7 +153,7 @@ internal fun LedSlot(kind: IdleWidgetKind, frame: IdleWidgetFrame, right: Boolea
             } else {
                 // The same slots as the smooth pill, so both tick styles always show the same thing.
                 val slots = WeatherDisplay.slots(frame.weatherMode, snapshot, frame.fahrenheit)
-                ledWeatherFace(if (right) slots.right else slots.left)
+                ledWeatherFace(context, if (right) slots.right else slots.left)
             }
         }
         IdleWidgetKind.Battery -> {

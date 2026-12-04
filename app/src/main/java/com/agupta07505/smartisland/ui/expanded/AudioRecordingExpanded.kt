@@ -7,6 +7,10 @@
 
 package com.agupta07505.smartisland.ui.expanded
 
+import androidx.compose.ui.res.stringResource
+
+import com.agupta07505.smartisland.R
+
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.runtime.Composable
@@ -28,8 +32,8 @@ fun AudioRecordingExpanded(
         bottomPadding = bottomPadding,
         onCollapse = onCollapse,
         accent = Color(settings.screenRecordingColor),
-        defaultTitle = "Audio recording",
-        statusLabel = "Audio recording",
+        defaultTitle = stringResource(R.string.ev_audio_recording_label),
+        statusLabel = stringResource(R.string.ev_audio_recording_label),
         leadingIcon = Icons.Rounded.Mic
     )
 }

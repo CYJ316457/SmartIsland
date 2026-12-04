@@ -135,7 +135,7 @@ fun AppPickerDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Select Pinned Apps",
+                    text = stringResource(R.string.ui_select_pinned_apps),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -145,7 +145,7 @@ fun AppPickerDialog(
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
                 ) {
                     Text(
-                        text = "${settings.shortcutPackages.size} / 8",
+                        text = stringResource(R.string.picker_shortcut_count, settings.shortcutPackages.size),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -169,7 +169,7 @@ fun AppPickerDialog(
                     trailingIcon = {
                         if (query.isNotEmpty()) {
                             IconButton(onClick = { query = "" }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Clear search", modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.settings_search_clear), modifier = Modifier.size(18.dp))
                             }
                         }
                     },

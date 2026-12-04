@@ -203,10 +203,10 @@ fun PermissionsSection(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             val shizukuStateText = when {
-                                !ShizukuManager.isInstalled(context) -> "Not Installed"
-                                !ShizukuManager.isBinderAvailable() -> "Shizuku Not Running"
-                                !ShizukuManager.hasPermission() -> "Permission Required"
-                                else -> "Ready to Auto-Grant"
+                                !ShizukuManager.isInstalled(context) -> stringResource(R.string.l10n_not_installed)
+                                !ShizukuManager.isBinderAvailable() -> stringResource(R.string.l10n_shizuku_not_running)
+                                !ShizukuManager.hasPermission() -> stringResource(R.string.l10n_permission_required)
+                                else -> stringResource(R.string.l10n_ready_to_auto_grant)
                             }
                             Text(
                                 text = shizukuStateText,
@@ -268,14 +268,14 @@ fun PermissionsSection(
                                     result.onSuccess {
                                         Toast.makeText(
                                             context,
-                                            "Accessibility service repaired via Shizuku!",
+                                            context.getString(R.string.l10n_accessibility_service_repaired_via_shizuku),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                         onRefreshPermissions()
                                     }.onFailure { err ->
                                         Toast.makeText(
                                             context,
-                                            "Repair failed: ${err.localizedMessage ?: "Unknown error"}",
+                                            context.getString(R.string.l10n_repair_failed_1_s, err.localizedMessage ?: context.getString(R.string.l10n_unknown_error)),
                                             Toast.LENGTH_LONG
                                         ).show()
                                     }
@@ -287,7 +287,7 @@ fun PermissionsSection(
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                 ) {
                     Text(
-                        text = if (isRepairingAccessibility) "Repairing Accessibility..." else "Repair Accessibility (Shizuku)",
+                        text = if (isRepairingAccessibility) stringResource(R.string.l10n_repairing_accessibility) else stringResource(R.string.l10n_repair_accessibility_shizuku),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -477,7 +477,7 @@ fun PermissionsSection(
                         }
                         Column {
                             Text(
-                                text = "Suppress System Overlay Warning",
+                                text = stringResource(R.string.ui_suppress_overlay_warning),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -490,7 +490,7 @@ fun PermissionsSection(
                                         .padding(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
                                     Text(
-                                        text = "Configured",
+                                        text = stringResource(R.string.ui_configured),
                                         color = Color(0xFF0F9F6E),
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
@@ -508,18 +508,18 @@ fun PermissionsSection(
                             }
                             context.safeStartActivity(
                                 intent,
-                                "Cannot open app notification settings on this device."
+                                context.getString(R.string.l10n_cannot_open_app_notification_settings_on_this_device)
                             )
                         },
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                     ) {
-                        Text(if (isOverlayWarningDisabled) "Open" else "Hide Alert", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (isOverlayWarningDisabled) stringResource(R.string.btn_open) else stringResource(R.string.l10n_hide_alert), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Opens Android system notification channels to hide the persistent \"Smart Island is displaying over other apps\" banner.",
+                    text = stringResource(R.string.ui_overlay_warning_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 16.sp
@@ -566,7 +566,7 @@ fun PermissionsSection(
                         }
                         Column {
                             Text(
-                                text = "OEM Autostart & Kill Protection",
+                                text = stringResource(R.string.ui_oem_autostart_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -579,7 +579,7 @@ fun PermissionsSection(
                                         .padding(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
                                     Text(
-                                        text = "Configured",
+                                        text = stringResource(R.string.ui_configured),
                                         color = Color(0xFF0F9F6E),
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
@@ -597,9 +597,9 @@ fun PermissionsSection(
                                         val result = ShizukuManager.grantOemAutostartAndKillProtection(context)
                                         result.onSuccess {
                                             isOemAutostartEnabled = true
-                                            Toast.makeText(context, "OEM autostart granted via Shizuku!", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, context.getString(R.string.l10n_oem_autostart_granted_via_shizuku), Toast.LENGTH_SHORT).show()
                                         }.onFailure { err ->
-                                            Toast.makeText(context, "Error: ${err.localizedMessage}", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, context.getString(R.string.l10n_error_1_s, err.localizedMessage.orEmpty()), Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 },
@@ -623,7 +623,7 @@ fun PermissionsSection(
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "On Xiaomi/HyperOS, Samsung OneUI, OPPO ColorOS, and Vivo OriginOS, enable Autostart to prevent custom OEM task killers from terminating Smart Island.",
+                    text = stringResource(R.string.ui_oem_autostart_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 16.sp

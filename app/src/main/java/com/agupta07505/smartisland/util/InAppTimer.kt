@@ -7,6 +7,8 @@
 
 package com.agupta07505.smartisland.util
 
+import com.agupta07505.smartisland.R
+
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -43,11 +45,7 @@ object InAppTimer {
     private const val FINISHED_LINGER_MS = 60_000L
     private const val RING_MS = 8_000L
 
-    // The labels stay English on purpose: the expanded card tells Pause, Resume, +1 min and Stop apart by these words.
-    private const val LABEL_PAUSE = "Pause"
-    private const val LABEL_RESUME = "Resume"
-    private const val LABEL_ADD_MINUTE = "+1 min"
-    private const val LABEL_STOP = "Stop"
+    // 展示标签可本地化，动作身份仍由固定的广播Intent维护。
 
     private val main = Handler(Looper.getMainLooper())
     private var ringtone: Ringtone? = null
@@ -182,27 +180,30 @@ object InAppTimer {
         ringtone = null
     }
 
-    private fun post(app: Context) {
+    /** 仅替换已存在卡片的文案，不重启计时、振铃或恢复已被移除的卡片。 */
+    fun refreshLabels(context: Context) = post(context.applicationContext, labelsOnly = true)
+
+    private fun post(app: Context, labelsOnly: Boolean = false) {
         val s = state
         if (!s.active) return
         val now = System.currentTimeMillis()
         val actions = buildList {
             if (!s.finished) {
-                add(IslandNotificationAction(if (s.running) LABEL_PAUSE else LABEL_RESUME, broadcast(app, ACTION_TOGGLE)))
-                add(IslandNotificationAction(LABEL_ADD_MINUTE, broadcast(app, ACTION_ADD_MINUTE)))
+                add(IslandNotificationAction(if (s.running) app.getString(R.string.demo_pause) else app.getString(R.string.demo_resume), broadcast(app, ACTION_TOGGLE)))
+                add(IslandNotificationAction(app.getString(R.string.ui_plus_one_min), broadcast(app, ACTION_ADD_MINUTE)))
             }
-            add(IslandNotificationAction(LABEL_STOP, broadcast(app, ACTION_STOP)))
+            add(IslandNotificationAction(app.getString(R.string.ui_stop), broadcast(app, ACTION_STOP)))
         }
         val remaining = s.remainingAt(now)
         val card = IslandNotification(
             key = KEY,
             packageName = app.packageName,
-            appName = "Timer",
-            title = "Timer",
+            appName = app.getString(R.string.expanded_timer_title),
+            title = app.getString(R.string.expanded_timer_title),
             text = when {
-                s.finished -> "Time's up"
-                s.running -> "Running"
-                else -> "Paused"
+                s.finished -> app.getString(R.string.l10n_times_up)
+                s.running -> app.getString(R.string.demo_running)
+                else -> app.getString(R.string.transfer_state_paused)
             },
             // A running timer counts down to its end; a paused or finished one does not move.
             timeMillis = if (s.running) s.endMs else now + remaining,
@@ -213,7 +214,12 @@ object InAppTimer {
             recordingFrozenMs = if (s.running) null else remaining,
             recordingPaused = !s.running && !s.finished
         )
-        runCatching { SmartIslandRepositories.notificationRepository(app).postNotification(card, autoExpand = false) }
+        runCatching {
+            val repository = SmartIslandRepositories.notificationRepository(app)
+            if (labelsOnly) repository.updateNotification(KEY) {
+                it.copy(appName = card.appName, title = card.title, text = card.text, actionIntents = card.actionIntents)
+            } else repository.postNotification(card, autoExpand = false)
+        }
     }
 
     private fun broadcast(app: Context, action: String): PendingIntent {

@@ -98,13 +98,13 @@ class SmartIslandOverlayService : AccessibilityService() {
                     IslandNotification(
                         key = "system_flashlight",
                         packageName = "com.android.systemui",
-                        appName = "Flashlight",
-                        title = "Flashlight ON",
-                        text = "Tap to turn off",
+                        appName = getString(R.string.ui_app_flashlight),
+                        title = getString(R.string.expanded_torch_on),
+                        text = getString(R.string.expanded_tap_turn_off),
                         mode = com.agupta07505.smartisland.model.IslandMode.Flashlight,
                         timeMillis = System.currentTimeMillis(),
                         actionIntents = listOf(
-                            com.agupta07505.smartisland.model.IslandNotificationAction("Turn Off", null)
+                            com.agupta07505.smartisland.model.IslandNotificationAction(getString(R.string.ui_turn_off), null)
                         )
                     ),
                     autoExpand = !com.agupta07505.smartisland.util.NotificationCooldownManager.shouldThrottleSystemEvent(
@@ -594,6 +594,28 @@ class SmartIslandOverlayService : AccessibilityService() {
         com.agupta07505.smartisland.ui.expanded.SystemNight.update(newConfig.uiMode)
         // Wrapped: a throw here would make Android disable the service automatically.
         runCatchingLogged(TAG, "onConfigurationChanged failed") {
+            if (!destroyed && newConfig.locales.toLanguageTags() != lastConfigLocales) {
+                createNotificationChannel()
+                if (foregroundStarted) {
+                    (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)
+                        ?.notify(NOTIFICATION_ID, buildNotification())
+                }
+                com.agupta07505.smartisland.util.InAppTimer.refreshLabels(this)
+                com.agupta07505.smartisland.util.InAppStopwatch.refreshLabels(this)
+                if (::systemEventReceiver.isInitialized) systemEventReceiver.refreshLabels(this)
+                connectivityMonitor?.refreshLabels()
+                wiredDeviceMonitor?.refreshLabels()
+                transferSpeedMonitor?.refreshLabels()
+                notificationRepository.notifications.value.filter { card -> card.actionIntents.any { it.generatedTitleRes != 0 } }
+                    .forEach { card ->
+                        notificationRepository.updateNotification(card.key) { current ->
+                            current.copy(actionIntents = current.actionIntents.map { action ->
+                                if (action.generatedTitleRes == 0) action else action.copy(title = getString(action.generatedTitleRes))
+                            })
+                        }
+                    }
+                lastConfigLocales = newConfig.locales.toLanguageTags()
+            }
             if (destroyed || !::viewModel.isInitialized) return@runCatchingLogged
             // Only a real turn hides the island (font size, dark mode and locale changes also land here).
             val turned = newConfig.orientation != lastConfigOrientation
@@ -611,6 +633,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private var displayListener: android.hardware.display.DisplayManager.DisplayListener? = null
     private var lastRotation: Int = -1
     private var lastConfigOrientation: Int = android.content.res.Configuration.ORIENTATION_UNDEFINED
+    private var lastConfigLocales: String = ""
 
     // Rotation veil (model/RotationVeil.kt): the island is hidden from the turn until the orientation has settled.
     private var rotationVeilActive = false
@@ -723,6 +746,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     override fun onCreate() {
         super.onCreate()
         destroyed = false
+        lastConfigLocales = resources.configuration.locales.toLanguageTags()
         // The system animator duration scale (Developer options / Remove animations), kept current while the overlay runs.
         com.agupta07505.smartisland.util.SystemAnimScale.start(this)
 
@@ -1811,7 +1835,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             startActivity(launchIntent)
                         } else {
-                            Toast.makeText(this, "Can't open ${notification.appName}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, getString(R.string.l10n_cannot_open_app, notification.appName), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -1825,7 +1849,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun launchApp(packageName: String) {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.utility_app_missing), Toast.LENGTH_SHORT).show()
             return
         }
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1916,7 +1940,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun openPackageInSystemFreeform(packageName: String): Boolean {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.utility_app_missing), Toast.LENGTH_SHORT).show()
             return false
         }
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
@@ -1929,12 +1953,12 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun openPackageInLmoFreeform(packageName: String): Boolean {
         val lmo = com.agupta07505.smartisland.util.LmoFreeform
         if (!lmo.isInstalled(this)) {
-            Toast.makeText(this, "LMO Freeform is not installed on this device.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.l10n_lmo_freeform_is_not_installed_on_this_device), Toast.LENGTH_SHORT).show()
             return false
         }
         val component = lmo.launcherComponent(packageManager, packageName)
         if (component == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.utility_app_missing), Toast.LENGTH_SHORT).show()
             return false
         }
         val sent = runCatchingLogged(TAG, "Failed to ask LMO Freeform for a window") {
@@ -1946,7 +1970,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun openAppInSplitScreen(packageName: String) {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.utility_app_missing), Toast.LENGTH_SHORT).show()
             viewModel.collapse()
             return
         }
@@ -2032,7 +2056,7 @@ class SmartIslandOverlayService : AccessibilityService() {
 
     private fun openInSystemFreeform(notification: IslandNotification): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            Toast.makeText(this, "Floating window requires Android 7+.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.l10n_floating_window_requires_android_7), Toast.LENGTH_SHORT).show()
             return false
         }
         val bundle = systemFreeformBundle()
@@ -2054,7 +2078,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                     startActivity(launchIntent, bundle)
                     started = true
                 } else {
-                    Toast.makeText(this, "Can't open ${notification.appName}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.l10n_cannot_open_app, notification.appName), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -2064,7 +2088,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun openInLmoFreeform(notification: IslandNotification): Boolean {
         val lmo = com.agupta07505.smartisland.util.LmoFreeform
         if (!lmo.isInstalled(this)) {
-            Toast.makeText(this, "LMO Freeform is not installed on this device.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.l10n_lmo_freeform_is_not_installed_on_this_device), Toast.LENGTH_SHORT).show()
             return false
         }
         val pending = notification.contentIntent
@@ -2177,7 +2201,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         val component = notification.contentIntent?.let { lmo.pendingIntentActivity(it) }
             ?: lmo.launcherComponent(packageManager, notification.packageName)
         if (component == null) {
-            Toast.makeText(this, "Can't open ${notification.appName}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.l10n_cannot_open_app, notification.appName), Toast.LENGTH_SHORT).show()
             return false
         }
         return runCatchingLogged(TAG, "Failed to ask LMO Freeform for a window") {
@@ -2197,10 +2221,10 @@ class SmartIslandOverlayService : AccessibilityService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 OVERLAY_CHANNEL_ID,
-                OVERLAY_CHANNEL_NAME,
+                getString(R.string.l10n_overlay_channel_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Keeps the Smart Island overlay running"
+                description = getString(R.string.l10n_keeps_the_smart_island_overlay_running)
                 setShowBadge(false)
             }
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
@@ -2219,7 +2243,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                 PendingIntent.FLAG_UPDATE_CURRENT
         )
         return NotificationCompat.Builder(this, OVERLAY_CHANNEL_ID)
-            .setContentTitle("Smart Island is active")
+            .setContentTitle(getString(R.string.l10n_smart_island_is_active))
             .setContentText(getString(R.string.ui_tap_to_open_island))
             .setSmallIcon(R.drawable.ic_stat_smart_island)
             .setContentIntent(contentIntent)
@@ -2245,7 +2269,6 @@ class SmartIslandOverlayService : AccessibilityService() {
         private const val SPLIT_LAUNCH_DELAY_MS = 450L
         private const val SPLIT_PICKER_DELAY_MS = 600L
         private const val OVERLAY_CHANNEL_ID = "smart_island_overlay"
-        private const val OVERLAY_CHANNEL_NAME = "Smart Island overlay"
         private const val AUTO_COLLAPSE_DELAY_MS = 750L
         private const val WIDGET_WINDOW_LINGER_MS = 700L
         private const val WIDGET_ISLAND_EVENT_GRACE_MS = 500L

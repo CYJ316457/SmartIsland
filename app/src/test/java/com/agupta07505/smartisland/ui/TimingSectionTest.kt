@@ -8,11 +8,19 @@
 package com.agupta07505.smartisland.ui
 
 import com.agupta07505.smartisland.ui.sections.formatSeconds
+import com.agupta07505.smartisland.ui.sections.formatMinutes
 import com.agupta07505.smartisland.ui.sections.snapToStep
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class TimingSectionTest {
+    @Test
+    fun localizedUnitsPreserveRoundingAndNeverSemantics() {
+        assertEquals("1.8 秒", formatSeconds(1_800f, "秒"))
+        assertEquals("5 秒", formatSeconds(5_000f, "秒"))
+        assertEquals("2 分钟", formatMinutes(1.6f, "分钟", "永不"))
+        assertEquals("永不", formatMinutes(0f, "分钟", "永不"))
+    }
     @Test
     fun secondsDropTheDecimalWhenWhole() {
         assertEquals("5 s", formatSeconds(5_000f))

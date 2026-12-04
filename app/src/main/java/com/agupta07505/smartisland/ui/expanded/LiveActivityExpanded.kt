@@ -68,16 +68,17 @@ fun LiveActivityExpanded(
         }
     }
 
-    val (etaText, progressRatio, statusTitle, subStatusText) = remember(notification) {
+    val (etaText, progressRatio, statusTitle, subStatusText) = remember(notification, androidx.compose.ui.platform.LocalConfiguration.current) {
         if (notification == null) {
-            Tuple4("Active", 0.65f, "Live Tracking", "Tracking in real-time")
+            Tuple4(context.getString(R.string.master_switch_active_desc), 0.65f, context.getString(R.string.l10n_live_tracking), context.getString(R.string.l10n_tracking_in_real_time))
         } else {
             val text = "${notification.title} ${notification.text}"
-            val matcher = java.util.regex.Pattern.compile("(\\d+)\\s*(?:mins?|minutes?|min|m)\\b", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(text)
-            val eta = if (matcher.find()) "${matcher.group(1)} min" else "Active"
+            val minutes = LiveActivityParser.etaMinutes(text)
+            val eta = if (minutes != null) context.getString(R.string.l10n_minutes_text, minutes)
+                else context.getString(R.string.ui_active)
             val pct = if (notification.progressMax > 0) (notification.progress.toFloat() / notification.progressMax.toFloat()).coerceIn(0.15f, 0.95f) else 0.65f
             val title = if (notification.title.isNotBlank()) notification.title else notification.appName
-            val sub = if (notification.text.isNotBlank()) notification.text else "Live activity update"
+            val sub = if (notification.text.isNotBlank()) notification.text else context.getString(R.string.l10n_live_activity_update)
             Tuple4(eta, pct, title, sub)
         }
     }
@@ -283,7 +284,7 @@ fun LiveActivityExpanded(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = "Open App",
+                    contentDescription = stringResource(R.string.ui_open_app),
                     tint = LocalIslandPalette.current.text,
                     modifier = Modifier.size(16.dp)
                 )

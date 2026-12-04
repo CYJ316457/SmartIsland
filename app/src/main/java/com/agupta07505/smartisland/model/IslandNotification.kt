@@ -109,5 +109,7 @@ data class IslandNotificationAction(
     /** The button's own icon; only read for media cards, so their extra buttons look like the app's. */
     val icon: android.graphics.Bitmap? = null,
     /** True when [pendingIntent] is the island's proxy for a button in the notification's custom view. */
-    val viaView: Boolean = false
+    val viaView: Boolean = false,
+    /** 本应用为无标题系统动作生成的标签；第三方原始动作保持0。 */
+    @androidx.annotation.StringRes val generatedTitleRes: Int = 0
 )

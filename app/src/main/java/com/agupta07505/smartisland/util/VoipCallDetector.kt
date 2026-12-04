@@ -70,7 +70,7 @@ object VoipCallDetector {
     private val HANGUP_WORDS = listOf(
         "hang up", "hangup", "end call", "end", "leave", "disconnect", "decline", "reject", "hang",
         "colgar", "rechazar", "finalizar", "auflegen", "ablehnen", "raccrocher", "refuser",
-        "挂断", "拒绝", "切断", "拒否", "завершить", "отклонить"
+        "挂断", "拒绝", "拒接", "切断", "拒否", "завершить", "отклонить"
     )
     private val SPEAKER_ACTIVE_WORDS = listOf(
         "earpiece", "handset", "speaker off", "speakerphone off", "turn off speaker", "switch to phone"

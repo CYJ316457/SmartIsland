@@ -7,6 +7,8 @@
 
 package com.agupta07505.smartisland.model
 
+import androidx.annotation.StringRes
+import com.agupta07505.smartisland.R
 import java.util.Locale
 
 /**
@@ -66,16 +68,22 @@ object WidgetIslandContent {
     fun usesEnglishOrdinalDate(language: String): Boolean = language.equals("en", ignoreCase = true)
 
     /** Time left as "5h 12m", "42m", "1d 2h" or "<1m", rounded down to the minute. */
-    fun durationText(ms: Long): String {
+    fun durationText(
+        ms: Long,
+        dayUnit: String = "d",
+        hourUnit: String = "h",
+        minuteUnit: String = "m",
+        lessThanMinute: String = "<1m"
+    ): String {
         val totalMinutes = (ms.coerceAtLeast(0L) / 60_000L)
         val days = totalMinutes / (24 * 60)
         val hours = (totalMinutes / 60) % 24
         val minutes = totalMinutes % 60
         return when {
-            totalMinutes < 1 -> "<1m"
-            days > 0 -> if (hours > 0) "${days}d ${hours}h" else "${days}d"
-            hours > 0 -> if (minutes > 0) "${hours}h ${minutes}m" else "${hours}h"
-            else -> "${minutes}m"
+            totalMinutes < 1 -> lessThanMinute
+            days > 0 -> if (hours > 0) "$days$dayUnit $hours$hourUnit" else "$days$dayUnit"
+            hours > 0 -> if (minutes > 0) "$hours$hourUnit $minutes$minuteUnit" else "$hours$hourUnit"
+            else -> "$minutes$minuteUnit"
         }
     }
 
@@ -131,28 +139,29 @@ object WidgetIslandContent {
     }
 
     /** Name of a WMO weather code. Open-Meteo reports only the code, so these are the standard WMO names. */
-    fun weatherName(code: Int, isDay: Boolean): String = when (code) {
-        0 -> if (isDay) "Sunny" else "Clear"
-        1 -> if (isDay) "Mostly sunny" else "Mostly clear"
-        2 -> "Partly cloudy"
-        3 -> "Overcast"
-        45, 48 -> "Foggy"
-        51, 53, 55 -> "Drizzle"
-        56, 57 -> "Freezing drizzle"
-        61 -> "Light rain"
-        63 -> "Rainy"
-        65 -> "Heavy rain"
-        66, 67 -> "Freezing rain"
-        71 -> "Light snow"
-        73 -> "Snowy"
-        75 -> "Heavy snow"
-        77 -> "Snow grains"
-        80 -> "Light showers"
-        81 -> "Showers"
-        82 -> "Heavy showers"
-        85, 86 -> "Snow showers"
-        95 -> "Thunderstorm"
-        96, 99 -> "Thunderstorm, hail"
-        else -> "Cloudy"
+    @StringRes
+    fun weatherNameRes(code: Int, isDay: Boolean): Int = when (code) {
+        0 -> if (isDay) R.string.weather_name_sunny else R.string.weather_name_mostly_clear
+        1 -> if (isDay) R.string.weather_name_mostly_sunny else R.string.weather_name_mostly_clear
+        2 -> R.string.weather_name_partly_cloudy
+        3 -> R.string.weather_name_overcast
+        45, 48 -> R.string.weather_name_foggy
+        51, 53, 55 -> R.string.weather_name_drizzle
+        56, 57 -> R.string.weather_name_freezing_drizzle
+        61 -> R.string.weather_name_light_rain
+        63 -> R.string.weather_name_rainy
+        65 -> R.string.weather_name_heavy_rain
+        66, 67 -> R.string.weather_name_freezing_rain
+        71 -> R.string.weather_name_light_snow
+        73 -> R.string.weather_name_snowy
+        75 -> R.string.weather_name_heavy_snow
+        77 -> R.string.weather_name_snow_grains
+        80 -> R.string.weather_name_light_showers
+        81 -> R.string.weather_name_showers
+        82 -> R.string.weather_name_heavy_showers
+        85, 86 -> R.string.weather_name_snow_showers
+        95 -> R.string.weather_name_thunderstorm
+        96, 99 -> R.string.weather_name_thunderstorm_hail
+        else -> R.string.weather_name_cloudy
     }
 }

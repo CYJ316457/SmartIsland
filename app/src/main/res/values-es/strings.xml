@@ -464,7 +464,7 @@
     <string name="quick_launch_open_settings">Configuración abierta de Smart Island</string>
     <string name="quick_launch_apps_unavailable">Las aplicaciones seleccionadas no están disponibles. Actualizar Atajos de App en Smart Island.</string>
     <string name="privacy_policy_title">Política de privacidad</string>
-    <string name="privacy_policy_desc">100% On-Device &amp; Zero Tracking</string>
+    <string name="privacy_policy_desc" formatted="false">100% On-Device &amp; Zero Tracking</string>
     <string name="terms_of_use_title">Términos de uso</string>
     <string name="version_title">Versión</string>
     <string name="developer_contact_title">Desarrollador &amp; Contacto</string>

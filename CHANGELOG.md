@@ -4,6 +4,17 @@ All notable changes to Smart Island should be documented in this file.
 
 The format is inspired by Keep a Changelog, and this project uses the GNU General Public License v3.0.
 
+## 未发布
+
+### 简体中文汉化收尾
+
+- 补齐设置、搜索、通知历史、卡片、空闲组件、系统事件及无障碍操作的自有文案，并维护对应英文资源。
+- 修复重复资源、相对时间参数、热点设备数量及副标题重复问题；保留中文和英文通知的解析兼容。
+- 日期时间遵循当前显示语言及12/24小时偏好，显示标签与存储标识分离。
+- 语言变化时刷新已有自建卡片、常驻通知和渠道文案，沿用原ID，不改变计时、展开状态和通知偏好。
+- 新增只读汉化检查器及精确豁免清单，翻译脚本改用英文源并支持无需联网的预览。
+- 本地自动化验证结果与尚未执行的设备验收见 `docs/汉化实施与验证记录.md`；其他语种未在本轮补译。
+
 ## [7.6.0] - 2026-10-19
 
 ### Highlights (v7.6.0)

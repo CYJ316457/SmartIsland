@@ -37,6 +37,8 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun SliderSettingItem(
@@ -84,7 +86,7 @@ fun SliderSettingItem(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Remove,
-                        contentDescription = "Decrease",
+                        contentDescription = stringResource(R.string.ui_decrease),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp)
                     )
@@ -121,7 +123,7 @@ fun SliderSettingItem(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Add,
-                        contentDescription = "Increase",
+                        contentDescription = stringResource(R.string.ui_increase),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp)
                     )

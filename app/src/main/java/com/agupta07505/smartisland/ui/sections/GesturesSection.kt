@@ -366,7 +366,7 @@ fun GesturesSection(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Swipe actions on the collapsed pill are disabled. Tapping still expands the pill.",
+                                text = stringResource(R.string.ui_swipe_disabled_note),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer
                             )
@@ -416,13 +416,8 @@ fun GesturesSection(
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
-                            val gestureLabel = when (gesture) {
-                                ConfigurableGesture.PillSwipeLeft -> "Swipe Left"
-                                ConfigurableGesture.PillSwipeRight -> "Swipe Right"
-                                ConfigurableGesture.PillSwipeUp -> "Swipe Up"
-                                ConfigurableGesture.PillSwipeDown -> "Swipe Down"
-                                else -> stringResource(gesture.titleRes)
-                            }
+
+                            val gestureLabel = stringResource(gesture.titleRes)
                             Column(modifier = Modifier.padding(end = 8.dp)) {
                                 Text(
                                     text = gestureLabel,
@@ -630,14 +625,8 @@ fun GesturesSection(
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
-                            val gestureLabel = when (gesture) {
-                                ConfigurableGesture.ExpandedSwipeUp -> "Swipe Up"
-                                ConfigurableGesture.ExpandedSwipeHoldUp -> "Hold & Swipe Up"
-                                ConfigurableGesture.ExpandedSwipeDown -> "Swipe Down"
-                                ConfigurableGesture.ExpandedSwipeLeft -> "Swipe Left"
-                                ConfigurableGesture.ExpandedSwipeRight -> "Swipe Right"
-                                else -> stringResource(gesture.titleRes)
-                            }
+
+                            val gestureLabel = stringResource(gesture.titleRes)
                             Column(modifier = Modifier.padding(end = 8.dp)) {
                                 Text(
                                     text = gestureLabel,

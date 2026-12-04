@@ -37,6 +37,16 @@ class ExpandedActionRoleTest {
     }
 
     @Test
+    fun localizedInternalTimerAndStopwatchLabelsKeepTheirRoles() {
+        assertEquals(ActionRole.Pause, classifyAction("暂停"))
+        assertEquals(ActionRole.Resume, classifyAction("继续"))
+        assertEquals(ActionRole.Stop, classifyAction("停止"))
+        assertEquals(ActionRole.Lap, classifyAction("计次"))
+        assertEquals(ActionRole.Reset, classifyAction("重置"))
+        assertEquals(ActionRole.AddMinute, classifyAction("+1分钟"))
+    }
+
+    @Test
     fun extendIsNotTreatedAsStop() {
         assertEquals(ActionRole.AddMinute, classifyAction("Extend +1 min"))
     }

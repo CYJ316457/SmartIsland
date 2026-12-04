@@ -65,6 +65,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
+import com.agupta07505.smartisland.R
 
 @AndroidEntryPoint
 class SmartIslandNotificationListenerService : NotificationListenerService() {
@@ -313,8 +314,8 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                         IslandNotification(
                             key = VOIP_CARD_KEY,
                             packageName = packageName,
-                            appName = "Voice call",
-                            title = "Call in progress",
+                            appName = getString(R.string.ui_app_voice_call),
+                            title = getString(R.string.ev_voip_call_in_progress),
                             text = "",
                             timeMillis = com.agupta07505.smartisland.util.VoipCallSignal.sinceMillis
                                 .takeIf { it > 0 } ?: System.currentTimeMillis(),
@@ -1035,7 +1036,10 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             }
         }.orEmpty().let { base ->
             // Apps that hand CallStyle buttons to the system without a label would lose them above.
-            if (mode == IslandMode.IncomingCall) CallStyleExtras.withCallIntents(notification, base) else base
+            if (mode == IslandMode.IncomingCall) CallStyleExtras.withCallIntents(
+                notification, base, getString(R.string.demo_answer),
+                getString(R.string.demo_decline), getString(R.string.l10n_hang_up)
+            ) else base
         }
 
         val isMiuiRom = com.agupta07505.smartisland.util.OemDeviceRules.isMiuiOrHyperOs(settings.deviceType)
@@ -1471,14 +1475,14 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
             ?: extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
             ?: (if (mode == IslandMode.IncomingCall) CallStyleExtras.callerName(notification) else null)
-            ?: (if (mode == IslandMode.Stopwatch) "Stopwatch" else if (mode == IslandMode.Timer) "Timer" else "")
+            ?: (if (mode == IslandMode.Stopwatch) getString(R.string.mode_stopwatch) else if (mode == IslandMode.Timer) getString(R.string.expanded_timer_title) else "")
         val notifText = mediaInfo?.artist?.takeIf { it.isNotBlank() }
             ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
             ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
             ?: extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
             ?: extras.getCharSequence(Notification.EXTRA_INFO_TEXT)?.toString()
             ?: notification.tickerText?.toString()
-            ?: (if (mode == IslandMode.Stopwatch) "Running" else if (mode == IslandMode.Timer) "Running" else "")
+            ?: (if (mode == IslandMode.Stopwatch) getString(R.string.demo_running) else if (mode == IslandMode.Timer) getString(R.string.demo_running) else "")
 
         // Transfer cards: score the notification once for state, speed/ETA text and a progress
         // value when the app has no real progress bar (Android 16 progress style, text-only apps).

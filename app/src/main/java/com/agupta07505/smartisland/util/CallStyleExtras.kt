@@ -11,6 +11,7 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.os.Build
 import com.agupta07505.smartisland.model.IslandNotificationAction
+import com.agupta07505.smartisland.R
 
 /**
  * Reads the extras of `Notification.CallStyle`, so a ringing call is recognised even when the app's buttons have
@@ -157,19 +158,22 @@ object CallStyleExtras {
      */
     fun withCallIntents(
         n: Notification,
-        actions: List<IslandNotificationAction>
+        actions: List<IslandNotificationAction>,
+        answerLabel: String,
+        declineLabel: String,
+        hangUpLabel: String
     ): List<IslandNotificationAction> {
         val result = actions.toMutableList()
         fun has(role: CallActionRole) = result.any { VoipCallDetector.classifyCallAction(it.title) == role }
         if (!has(CallActionRole.Answer)) {
-            pendingIntent(n, EXTRA_ANSWER_INTENT)?.let { result.add(IslandNotificationAction("Answer", it)) }
+            pendingIntent(n, EXTRA_ANSWER_INTENT)?.let { result.add(IslandNotificationAction(answerLabel, it, generatedTitleRes = R.string.demo_answer)) }
         }
         if (!has(CallActionRole.HangUp)) {
             val decline = pendingIntent(n, EXTRA_DECLINE_INTENT)
             val hangUp = pendingIntent(n, EXTRA_HANG_UP_INTENT)
             when {
-                decline != null -> result.add(IslandNotificationAction("Decline", decline))
-                hangUp != null -> result.add(IslandNotificationAction("Hang up", hangUp))
+                decline != null -> result.add(IslandNotificationAction(declineLabel, decline, generatedTitleRes = R.string.demo_decline))
+                hangUp != null -> result.add(IslandNotificationAction(hangUpLabel, hangUp, generatedTitleRes = R.string.l10n_hang_up))
             }
         }
         return result

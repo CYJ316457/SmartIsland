@@ -14,10 +14,10 @@ const val SENT_REPLY_LABEL = "You: "
  * Card after a reply was sent: the typed message is added to the card (short and reader text) instead of closing it
  * and getting the app's echo as a new card. A re-post of the same key replaces it.
  */
-fun IslandNotification.withSentReply(message: String): IslandNotification {
+fun IslandNotification.withSentReply(message: String, label: String = SENT_REPLY_LABEL): IslandNotification {
     val sent = message.trim()
     if (sent.isEmpty()) return this
-    val line = SENT_REPLY_LABEL + sent
+    val line = label + sent
     val history = bigText.ifBlank { text }
     return copy(
         text = line,

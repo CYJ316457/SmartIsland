@@ -83,32 +83,32 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
 private val PRESET_COLORS = listOf(
-    0xFF10B981L to "Emerald",
-    0xFF38BDF8L to "Sky",
-    0xFF6366F1L to "Indigo",
-    0xFFFF6B9AL to "Pink",
-    0xFFEF4444L to "Coral",
-    0xFFF59E0BL to "Amber",
-    0xFF8B5CF6L to "Purple"
+    0xFF10B981L to R.string.ui_color_emerald,
+    0xFF38BDF8L to R.string.ui_color_sky,
+    0xFF6366F1L to R.string.ui_color_indigo,
+    0xFFFF6B9AL to R.string.ui_color_pink,
+    0xFFEF4444L to R.string.ui_color_coral,
+    0xFFF59E0BL to R.string.ui_color_amber,
+    0xFF8B5CF6L to R.string.ui_color_purple
 )
 
 internal val GRADIENT_PRESET_COLORS = listOf(
-    0xFF2563EBL to "Blue",
-    0xFF7C3AEDL to "Purple",
-    0xFFDB2777L to "Pink",
-    0xFFEA580CL to "Orange",
-    0xFF10B981L to "Emerald",
-    0xFF38BDF8L to "Sky"
+    0xFF2563EBL to R.string.ui_color_blue,
+    0xFF7C3AEDL to R.string.ui_color_purple,
+    0xFFDB2777L to R.string.ui_color_pink,
+    0xFFEA580CL to R.string.ui_color_orange,
+    0xFF10B981L to R.string.ui_color_emerald,
+    0xFF38BDF8L to R.string.ui_color_sky
 )
 
 internal val PILL_PRESET_COLORS = listOf(
-    0xFF000000L to "Black",
-    0xFF1C1C1EL to "Slate",
-    0xFF0A192FL to "Navy",
-    0xFF1E1B4BL to "Violet",
-    0xFF18181BL to "Zinc",
-    0xFF10B981L to "Emerald",
-    0xFF38BDF8L to "Sky"
+    0xFF000000L to R.string.ui_color_black,
+    0xFF1C1C1EL to R.string.ui_color_slate,
+    0xFF0A192FL to R.string.ui_color_navy,
+    0xFF1E1B4BL to R.string.ui_color_violet,
+    0xFF18181BL to R.string.ui_color_zinc,
+    0xFF10B981L to R.string.ui_color_emerald,
+    0xFF38BDF8L to R.string.ui_color_sky
 )
 
 private data class FeatureColorConfig(
@@ -550,7 +550,7 @@ fun CustomizationsSection(
 @Composable
 internal fun ColorPresetRow(
     selectedColor: Long,
-    swatches: List<Pair<Long, String>>,
+    swatches: List<Pair<Long, Int>>,
     onColorSelected: (Long) -> Unit,
     onCustomClicked: () -> Unit
 ) {
@@ -577,7 +577,7 @@ internal fun ColorPresetRow(
                 if (isSelected) {
                     Icon(
                         imageVector = Icons.Rounded.Check,
-                        contentDescription = "Selected",
+                        contentDescription = stringResource(R.string.ui_selected),
                         tint = Color.White,
                         modifier = Modifier.size(12.dp)
                     )
@@ -610,7 +610,7 @@ internal fun ColorPresetRow(
             if (isCustom) {
                 Icon(
                     imageVector = Icons.Rounded.Check,
-                    contentDescription = "Custom",
+                    contentDescription = stringResource(R.string.weather_cfg_provider_custom),
                     tint = if (Color(selectedColor).red * 0.299 + Color(selectedColor).green * 0.587 + Color(selectedColor).blue * 0.114 > 0.5) Color.Black else Color.White,
                     modifier = Modifier.size(12.dp)
                 )

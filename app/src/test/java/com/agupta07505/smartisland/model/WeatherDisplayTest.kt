@@ -14,6 +14,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.agupta07505.smartisland.R
 
 class WeatherDisplayTest {
     private val now = 1_760_000_000_000L
@@ -63,10 +64,10 @@ class WeatherDisplayTest {
     fun conditionTextIsShortAndTurnsSunnyIntoClearAtNight() {
         val slots = WeatherDisplay.slots(WeatherPill.TEXT, snapshot(), false)
         assertEquals(WeatherSlotFace.Empty, slots.left)
-        assertEquals(WeatherSlotFace.Text("Rain"), slots.right)
-        assertEquals("Sunny", WeatherDisplay.shortName(WeatherLook.Clear, true))
-        assertEquals("Clear", WeatherDisplay.shortName(WeatherLook.Clear, false))
-        WeatherLook.values().forEach { assertTrue(WeatherDisplay.shortName(it, true).length <= 5) }
+        assertEquals(WeatherSlotFace.Text(R.string.weather_short_rain), slots.right)
+        assertEquals(R.string.weather_short_sunny, WeatherDisplay.shortNameRes(WeatherLook.Clear, true))
+        assertEquals(R.string.weather_short_clear, WeatherDisplay.shortNameRes(WeatherLook.Clear, false))
+        WeatherLook.values().forEach { assertTrue(WeatherDisplay.shortNameRes(it, true) != 0) }
     }
 
     @Test
@@ -277,22 +278,24 @@ class WeatherDisplayTest {
         assertEquals("75\u00B0 / 52\u00B0", WeatherDisplay.stat(WeatherReadouts.HIGH_LOW, extras, true, true)!!.value)
         assertEquals("40%", WeatherDisplay.stat(WeatherReadouts.RAIN, extras, false, true)!!.value)
         assertEquals("64%", WeatherDisplay.stat(WeatherReadouts.HUMIDITY, extras, false, true)!!.value)
-        assertEquals("6 High", WeatherDisplay.stat(WeatherReadouts.UV, extras, false, true)!!.value)
-        assertEquals("42 Good", WeatherDisplay.stat(WeatherReadouts.AQI, extras, false, true)!!.value)
+        assertEquals("6", WeatherDisplay.stat(WeatherReadouts.UV, extras, false, true)!!.value)
+        assertEquals("42", WeatherDisplay.stat(WeatherReadouts.AQI, extras, false, true)!!.value)
         assertNull(WeatherDisplay.stat(WeatherReadouts.HOURLY, extras, false, true))
     }
 
     @Test
     fun uvAndAirQualityLabelsFollowTheirScales() {
-        assertEquals("Low", WeatherDisplay.uvLabel(2.4f))
-        assertEquals("Moderate", WeatherDisplay.uvLabel(3f))
-        assertEquals("High", WeatherDisplay.uvLabel(7f))
-        assertEquals("Very high", WeatherDisplay.uvLabel(10f))
-        assertEquals("Extreme", WeatherDisplay.uvLabel(11f))
-        assertEquals("Good", WeatherDisplay.aqiLabel(50))
-        assertEquals("Moderate", WeatherDisplay.aqiLabel(51))
-        assertEquals("Poor", WeatherDisplay.aqiLabel(150))
-        assertEquals("Hazardous", WeatherDisplay.aqiLabel(400))
+        fun uv(value: Float) = WeatherDisplay.stat(WeatherReadouts.UV, extras.copy(uvIndex = value), false, true)!!.suffixRes
+        fun aqi(value: Int) = WeatherDisplay.stat(WeatherReadouts.AQI, extras.copy(aqi = value), false, true)!!.suffixRes
+        assertEquals(R.string.uv_low, uv(2.4f))
+        assertEquals(R.string.uv_moderate, uv(3f))
+        assertEquals(R.string.uv_high, uv(7f))
+        assertEquals(R.string.uv_very_high, uv(10f))
+        assertEquals(R.string.uv_extreme, uv(11f))
+        assertEquals(R.string.aqi_good, aqi(50))
+        assertEquals(R.string.aqi_moderate, aqi(51))
+        assertEquals(R.string.aqi_poor, aqi(150))
+        assertEquals(R.string.aqi_hazardous, aqi(400))
     }
 
     @Test

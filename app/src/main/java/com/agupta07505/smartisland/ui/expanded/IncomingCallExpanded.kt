@@ -7,6 +7,10 @@
 
 package com.agupta07505.smartisland.ui.expanded
 
+import androidx.compose.ui.res.stringResource
+
+import com.agupta07505.smartisland.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -98,7 +102,7 @@ fun IncomingCallExpanded(
             Text(
                 text = notification?.title?.takeIf { it.isNotBlank() }
                     ?: notification?.text?.takeIf { it.isNotBlank() }
-                    ?: if (isRinging) "Incoming call" else "Active call",
+                    ?: if (isRinging) stringResource(R.string.demo_incoming_call) else stringResource(R.string.l10n_active_call),
                 color = LocalIslandPalette.current.text,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -146,7 +150,7 @@ private fun CallControlButton(
         color = background,
         tint = tint,
         icon = icon,
-        description = control.action.title,
+        description = if (control.action.generatedTitleRes != 0) stringResource(control.action.generatedTitleRes) else control.action.title,
         onClick = {
             if (isRinging) {
                 // The ringing card is island-only, so it is dropped here; the app will not post a removal for it.

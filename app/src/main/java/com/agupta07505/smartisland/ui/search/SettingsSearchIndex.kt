@@ -78,7 +78,7 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     val historyScreen = str(R.string.card_notification_history_title)
     val backupScreen = str(R.string.card_backup_restore_title)
     val permScreen = str(R.string.card_permissions_setup_title)
-    val diagScreen = "Diagnostic log"
+    val diagScreen = str(R.string.l10n_diagnostic_log)
     val aboutScreen = str(R.string.card_about_title)
 
     val out = ArrayList<SettingsSearchEntry>(96)
@@ -110,7 +110,7 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
             target = SearchTarget.Tab(StudioTab.Studio),
             screen = home,
             icon = iconFor(event),
-            keywords = listOf(str(event.shortLabelRes()), event.group, "event", "switch", "toggle", "show"),
+            keywords = listOf(str(event.shortLabelRes()), event.shortLabel, event.group, "event", "switch", "toggle", "show"),
             rowKey = eventSearchKey(event)
         )
     }
@@ -170,6 +170,16 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
         layout, Icons.Rounded.Tune, "",
         listOf("landscape", "camera", "circle", "corner bar", "inset", "rotate", "rotation", "horizontal", "width", "height", "size", "cutout with content")
     )
+    add(
+        "layout.exempt_portrait", str(R.string.l10n_exempt_apps_portrait), SearchTarget.Tab(StudioTab.Position, false),
+        layout, Icons.Rounded.Apps, str(R.string.ui_exempt_apps_portrait_desc),
+        listOf("exempt", "excluded apps", "hide", "disable", "portrait"), "layout.exempt_portrait"
+    )
+    add(
+        "layout.exempt_landscape", str(R.string.l10n_exempt_apps_landscape), SearchTarget.Tab(StudioTab.Position, true),
+        layout, Icons.Rounded.Apps, str(R.string.ui_exempt_apps_landscape_desc),
+        listOf("exempt", "excluded apps", "hide", "disable", "landscape"), "layout.exempt_landscape"
+    )
 
     add(
         "demo", str(R.string.tab_demo), SearchTarget.Tab(StudioTab.Demo), str(R.string.tab_demo),
@@ -177,8 +187,8 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     )
 
     add(
-        "settings.theme", "Theme", SearchTarget.Tab(StudioTab.Settings), settingsTab,
-        Icons.Rounded.Settings, "", listOf("dark", "light", "system", "mode", "night", "appearance")
+        "settings.theme", str(R.string.l10n_theme), SearchTarget.Tab(StudioTab.Settings), settingsTab,
+        Icons.Rounded.Settings, "", listOf("theme", "dark", "light", "system", "mode", "night", "appearance")
     )
 
     val np = detail(FeatureDetailSection.NotificationRules)
@@ -497,15 +507,15 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     )
 
     add(
-        "faceid.screen", "Face ID settings", detail(FeatureDetailSection.FaceIdSettings), home, Icons.Rounded.Face,
-        "Animation style, fingerprint animation and App Face ID",
+        "faceid.screen", str(R.string.l10n_face_id_settings), detail(FeatureDetailSection.FaceIdSettings), home, Icons.Rounded.Face,
+        str(R.string.l10n_animation_style_fingerprint_animation_and_app_face_id),
         listOf("face id", "face unlock", "animation", "style", "expanded", "mix", "cutout", "app lock", "app face id", "scan", "fingerprint")
     )
 
     add(
         "diag.screen", diagScreen, detail(FeatureDetailSection.Diagnostics), diagScreen, Icons.Rounded.BugReport,
-        "Record what the island does, to find problems",
-        listOf("log", "debug", "bug", "report", "export", "record", "crash", "developer", "trace")
+        str(R.string.l10n_record_what_the_island_does_to_find_problems),
+        listOf("diagnostic", "diagnostics", "log", "debug", "bug", "report", "export", "record", "crash", "developer", "trace")
     )
 
     add(

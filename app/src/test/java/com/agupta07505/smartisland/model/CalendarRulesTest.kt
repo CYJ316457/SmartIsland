@@ -33,9 +33,9 @@ class CalendarRulesTest {
     }
 
     @Test fun shortTitleCutsTidiesAndNeverReturnsNothing() {
-        assertEquals("Standup", CalendarRules.shortTitle("  Standup ", 9))
-        assertEquals("Team  sync".replace("  ", " "), CalendarRules.shortTitle("Team   sync", 9))
-        assertEquals("Quarterly\u2026", CalendarRules.shortTitle("Quarterly planning", 10))
-        assertEquals("Event", CalendarRules.shortTitle("   ", 9))
+        assertEquals("Standup", CalendarRules.shortTitle("  Standup ", 9, "Event"))
+        assertEquals("Team  sync".replace("  ", " "), CalendarRules.shortTitle("Team   sync", 9, "Event"))
+        assertEquals("Quarterly\u2026", CalendarRules.shortTitle("Quarterly planning", 10, "Event"))
+        assertEquals("Event", CalendarRules.shortTitle("   ", 9, "Event"))
     }
 }

@@ -195,7 +195,7 @@ fun MusicExpanded(
         if (settings.enableMusicArtworkBackground && artworkImage != null) {
             Image(
                 bitmap = artworkImage,
-                contentDescription = "Album artwork background",
+                contentDescription = stringResource(R.string.ui_album_artwork_bg),
                 contentScale = ContentScale.Crop,
                 // Bicubic / mipmapped drawing; the default (low) filter shows hard pixels when a picture is scaled.
                 filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
@@ -250,7 +250,8 @@ fun MusicExpanded(
                         phoneLabel = stringResource(R.string.media_output_this_phone),
                         castLabel = stringResource(R.string.media_output_cast),
                         wiredLabel = stringResource(R.string.media_output_wired),
-                        headphonesLabel = stringResource(R.string.media_output_wired_headphones)
+                        headphonesLabel = stringResource(R.string.media_output_wired_headphones),
+                        bluetoothLabel = stringResource(R.string.ui_app_bluetooth)
                     ),
                     colors = shadeColors,
                     onClick = {
@@ -272,7 +273,7 @@ fun MusicExpanded(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        notification?.title?.takeIf { it.isNotBlank() } ?: "Song",
+                        notification?.title?.takeIf { it.isNotBlank() } ?: context.getString(R.string.l10n_song),
                         color = palette.text,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -285,7 +286,7 @@ fun MusicExpanded(
                     ) {
                         if (isExplicit) ExplicitBadge(palette.textSecondary)
                         Text(
-                            notification?.text?.takeIf { it.isNotBlank() } ?: notification?.appName ?: "Artist",
+                            notification?.text?.takeIf { it.isNotBlank() } ?: notification?.appName ?: context.getString(R.string.l10n_artist),
                             color = palette.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -320,7 +321,7 @@ fun MusicExpanded(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (controls.hasPrevious) {
-                    MediaShadeIconButton(Icons.Rounded.SkipPrevious, "Previous", onClick = {
+                    MediaShadeIconButton(Icons.Rounded.SkipPrevious, stringResource(R.string.music_previous), onClick = {
                         resetTimer()
                         if (controller != null) {
                             runCatchingLogged("MusicExpanded", "Failed to skipToPrevious") {
@@ -382,7 +383,7 @@ fun MusicExpanded(
                     }
                 }
                 if (controls.hasNext) {
-                    MediaShadeIconButton(Icons.Rounded.SkipNext, "Next", onClick = {
+                    MediaShadeIconButton(Icons.Rounded.SkipNext, stringResource(R.string.music_next), onClick = {
                         resetTimer()
                         if (controller != null) {
                             runCatchingLogged("MusicExpanded", "Failed to skipToNext") {

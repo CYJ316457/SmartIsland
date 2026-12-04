@@ -12,8 +12,16 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import android.content.Context
+import com.agupta07505.smartisland.R
+import io.mockk.every
+import io.mockk.mockk
 
 class DndModesTest {
+    private val context = mockk<Context> {
+        every { getString(any()) } answers { "resource-${firstArg<Int>()}" }
+    }
+
     @Test
     fun filtersOtherThanAllMeanDoNotDisturbIsOn() {
         assertFalse(DndModes.filterActive(DndModes.FILTER_ALL))
@@ -25,12 +33,12 @@ class DndModesTest {
 
     @Test
     fun fromFilterNamesThePlainModes() {
-        assertEquals(ModeStatus.Off, DndModes.fromFilter(DndModes.FILTER_ALL))
-        assertEquals(ModeStatus.Off, DndModes.fromFilter(DndModes.FILTER_UNKNOWN))
-        assertEquals("Do Not Disturb", DndModes.fromFilter(DndModes.FILTER_PRIORITY).name)
-        assertEquals(ModeKind.TotalSilence, DndModes.fromFilter(DndModes.FILTER_NONE).kind)
-        assertEquals(ModeKind.AlarmsOnly, DndModes.fromFilter(DndModes.FILTER_ALARMS).kind)
-        assertTrue(DndModes.fromFilter(DndModes.FILTER_PRIORITY).active)
+        assertEquals(ModeStatus.Off, DndModes.fromFilter(context, DndModes.FILTER_ALL))
+        assertEquals(ModeStatus.Off, DndModes.fromFilter(context, DndModes.FILTER_UNKNOWN))
+        assertEquals(context.getString(R.string.dnd_mode_dnd), DndModes.fromFilter(context, DndModes.FILTER_PRIORITY).name)
+        assertEquals(ModeKind.TotalSilence, DndModes.fromFilter(context, DndModes.FILTER_NONE).kind)
+        assertEquals(ModeKind.AlarmsOnly, DndModes.fromFilter(context, DndModes.FILTER_ALARMS).kind)
+        assertTrue(DndModes.fromFilter(context, DndModes.FILTER_PRIORITY).active)
     }
 
     @Test
@@ -49,7 +57,7 @@ class DndModesTest {
 
     @Test
     fun drivingWinsOverBedtimeWinsOverThePlainMode() {
-        fun status(kind: ModeKind) = ModeStatus(true, kind, DndModes.defaultName(kind), fromRule = true)
+        fun status(kind: ModeKind) = ModeStatus(true, kind, DndModes.defaultName(context, kind), fromRule = true)
         assertEquals(ModeKind.Driving, DndModes.pick(listOf(status(ModeKind.Bedtime), status(ModeKind.Driving)))?.kind)
         assertEquals(ModeKind.Bedtime, DndModes.pick(listOf(status(ModeKind.Dnd), status(ModeKind.Bedtime)))?.kind)
         assertEquals(ModeKind.Custom, DndModes.pick(listOf(status(ModeKind.Dnd), status(ModeKind.Custom)))?.kind)
@@ -58,22 +66,22 @@ class DndModesTest {
 
     @Test
     fun aBlankNameFallsBackToTheKindsName() {
-        assertEquals("Bedtime", DndModes.withName(ModeKind.Bedtime, null))
-        assertEquals("Bedtime", DndModes.withName(ModeKind.Bedtime, "  "))
-        assertEquals("Sleep time", DndModes.withName(ModeKind.Bedtime, " Sleep time "))
+        assertEquals(context.getString(R.string.dnd_mode_bedtime), DndModes.withName(context, ModeKind.Bedtime, null))
+        assertEquals(context.getString(R.string.dnd_mode_bedtime), DndModes.withName(context, ModeKind.Bedtime, "  "))
+        assertEquals("Sleep time", DndModes.withName(context, ModeKind.Bedtime, " Sleep time "))
     }
 
     @Test
     fun detailLineSaysWhatTheModeLetsThrough() {
-        assertEquals("Mode is on", DndModes.detail(ModeStatus(true, ModeKind.Bedtime, "Bedtime", fromRule = true)))
-        assertEquals("Only alarms can interrupt", DndModes.detail(DndModes.fromFilter(DndModes.FILTER_ALARMS)))
-        assertEquals("Nothing can interrupt", DndModes.detail(DndModes.fromFilter(DndModes.FILTER_NONE)))
-        assertEquals("Only priority interruptions", DndModes.detail(DndModes.fromFilter(DndModes.FILTER_PRIORITY)))
+        assertEquals(R.string.dnd_detail_rule_on, DndModes.detailRes(ModeStatus(true, ModeKind.Bedtime, "Bedtime", fromRule = true)))
+        assertEquals(R.string.dnd_detail_alarms, DndModes.detailRes(DndModes.fromFilter(context, DndModes.FILTER_ALARMS)))
+        assertEquals(R.string.dnd_detail_nothing, DndModes.detailRes(DndModes.fromFilter(context, DndModes.FILTER_NONE)))
+        assertEquals(R.string.dnd_detail_priority, DndModes.detailRes(DndModes.fromFilter(context, DndModes.FILTER_PRIORITY)))
     }
 
     @Test
     fun everyKindHasADistinctRankAndAName() {
         assertEquals(ModeKind.values().size, ModeKind.values().map { DndModes.rank(it) }.toSet().size)
-        ModeKind.values().forEach { assertTrue(DndModes.defaultName(it).isNotBlank()) }
+        ModeKind.values().forEach { assertTrue(DndModes.defaultName(context, it).isNotBlank()) }
     }
 }

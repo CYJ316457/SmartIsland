@@ -71,9 +71,9 @@ fun ExemptAppsCard(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = if (landscape) {
-                "The island is totally off in landscape while any of these apps is open."
+                stringResource(R.string.l10n_the_island_is_totally_off_in_landscape_while_any_of_these_apps_is)
             } else {
-                "While any of these apps is open the island is either off (hidden, no popups, no gestures) or static (the collapsed island stays in place, but does nothing)."
+                stringResource(R.string.l10n_while_any_of_these_apps_is_open_the_island_is_either_off_hidden_n)
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -126,7 +126,7 @@ fun ExemptAppsCard(
         }
         AlertDialog(
             onDismissRequest = { picking = false },
-            title = { Text(if (landscape) "Exempt apps (landscape)" else "Exempt apps (portrait)") },
+            title = { Text(if (landscape) stringResource(R.string.l10n_exempt_apps_landscape) else stringResource(R.string.l10n_exempt_apps_portrait)) },
             text = {
                 Column {
                     OutlinedTextField(

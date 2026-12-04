@@ -23,9 +23,9 @@ object CalendarRules {
     fun pickNext(events: List<NextEvent>, nowMs: Long): NextEvent? = events.filter { it.beginMs > nowMs }.minByOrNull { it.beginMs }
 
     /** Title cut to [max] chars with an ellipsis; an empty title becomes "Event". */
-    fun shortTitle(title: String, max: Int): String {
+    fun shortTitle(title: String, max: Int, fallback: String): String {
         val clean = title.trim().replace(Regex("\\s+"), " ")
-        if (clean.isEmpty()) return "Event"
+        if (clean.isEmpty()) return fallback
         return if (clean.length <= max) clean else clean.take((max - 1).coerceAtLeast(1)).trimEnd() + "\u2026"
     }
 }

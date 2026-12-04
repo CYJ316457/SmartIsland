@@ -7,6 +7,8 @@
 
 package com.agupta07505.smartisland.ui.expanded
 
+import com.agupta07505.smartisland.R
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -170,7 +172,7 @@ fun RecorderCard(
                 Spacer(Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (isPaused) "Paused • " else "$statusLabel • ",
+                        text = if (isPaused) context.getString(R.string.transfer_state_paused) + " • " else "$statusLabel • ",
                         color = LocalIslandPalette.current.textMuted,
                         fontSize = 12.sp
                     )
@@ -202,7 +204,7 @@ fun RecorderCard(
                 ) {
                     Icon(
                         imageVector = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                        contentDescription = toggleAction.title.ifBlank { if (isPaused) "Resume" else "Pause" },
+                        contentDescription = toggleAction.title.ifBlank { if (isPaused) context.getString(R.string.demo_resume) else context.getString(R.string.demo_pause) },
                         tint = LocalIslandPalette.current.text,
                         modifier = Modifier.size(20.dp)
                     )
@@ -227,7 +229,7 @@ fun RecorderCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            imageVector = if (recorderSaveLabel(stopAction.title) == "Save") Icons.Rounded.Check else Icons.Rounded.Stop,
+                            imageVector = if (recorderSaveLabelKind(stopAction.title) == RecorderLabelKind.Save) Icons.Rounded.Check else Icons.Rounded.Stop,
                             contentDescription = stopAction.title,
                             tint = Color.White,
                             modifier = Modifier.size(16.dp)
@@ -275,15 +277,31 @@ internal fun recorderButtons(notification: IslandNotification?, paused: Boolean)
     return RecorderButtons(toggle, save)
 }
 
-/** "Save recording" -> "Save", "Stop" -> "Stop"; anything else keeps its own (short) label. */
-internal fun recorderSaveLabel(title: String): String {
+/** Which short word the button shows: Save, Stop or the action's own label. */
+internal enum class RecorderLabelKind { Save, Stop, Own }
+
+/**
+ * The label kind for the recorder's save / stop button: Save and Stop become the localized short words, anything
+ * else keeps its own (short) label. Matching stays on the English wording because that is what recording apps send.
+ */
+internal fun recorderSaveLabelKind(title: String): RecorderLabelKind {
     val t = title.trim()
     val lower = t.lowercase()
     return when {
-        t.isBlank() -> "Stop"
-        lower.contains("save") -> "Save"
-        lower.contains("stop") -> "Stop"
-        t.length > 12 -> t.take(12).trimEnd() + "…"
-        else -> t
+        t.isBlank() -> RecorderLabelKind.Stop
+        lower.contains("save") -> RecorderLabelKind.Save
+        lower.contains("stop") -> RecorderLabelKind.Stop
+        else -> RecorderLabelKind.Own
+    }
+}
+
+/** The button's label: the localized short word, or the action's own (short) label. */
+@Composable
+internal fun recorderSaveLabel(title: String): String {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return when (val kind = recorderSaveLabelKind(title)) {
+        RecorderLabelKind.Save -> context.getString(com.agupta07505.smartisland.R.string.recorder_save)
+        RecorderLabelKind.Stop -> context.getString(com.agupta07505.smartisland.R.string.recorder_stop)
+        RecorderLabelKind.Own -> title.trim().take(12).trimEnd() + if (title.trim().length > 12) "…" else ""
     }
 }

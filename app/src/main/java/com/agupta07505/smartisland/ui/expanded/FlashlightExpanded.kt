@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.IslandNotification
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun FlashlightExpanded(
@@ -73,7 +75,7 @@ fun FlashlightExpanded(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.FlashlightOn,
-                    contentDescription = "Flashlight Active",
+                    contentDescription = stringResource(R.string.ui_flashlight_active),
                     tint = torchColor,
                     modifier = Modifier.size(24.dp)
                 )
@@ -81,7 +83,7 @@ fun FlashlightExpanded(
 
             Column {
                 Text(
-                    text = "Flashlight ON",
+                    text = stringResource(R.string.expanded_torch_on),
                     color = LocalIslandPalette.current.text,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
@@ -96,7 +98,7 @@ fun FlashlightExpanded(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "Torch Active",
+                        text = stringResource(R.string.expanded_torch_active),
                         color = torchColor,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
@@ -117,7 +119,7 @@ fun FlashlightExpanded(
             )
         ) {
             Text(
-                text = "Turn Off",
+                text = stringResource(R.string.ui_turn_off),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )

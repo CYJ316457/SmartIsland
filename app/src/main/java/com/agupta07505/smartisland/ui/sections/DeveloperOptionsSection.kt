@@ -78,6 +78,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.BuildConfig
+import com.agupta07505.smartisland.ui.displayNameRes
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
@@ -134,7 +135,7 @@ fun DeveloperOptionsSection(
                 } else {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.toast_logs_export_failed, result.exceptionOrNull()?.localizedMessage ?: "Unknown Error"),
+                        context.getString(R.string.toast_logs_export_failed, result.exceptionOrNull()?.localizedMessage ?: context.getString(R.string.l10n_unknown_error)),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -394,28 +395,28 @@ fun DeveloperOptionsSection(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 DiagnosticItem(
-                    label = "Device",
+                    label = stringResource(R.string.ui_diag_device),
                     value = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL} (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})"
                 )
                 DiagnosticItem(
-                    label = "App Build",
+                    label = stringResource(R.string.ui_diag_app_build),
                     value = "v${BuildConfig.VERSION_NAME} (${BuildConfig.BUILD_TYPE})"
                 )
                 DiagnosticItem(
-                    label = "OEM Rules",
-                    value = OemDeviceRules.detectCurrentDevice().name
+                    label = stringResource(R.string.ui_diag_oem_rules),
+                    value = stringResource(OemDeviceRules.detectCurrentDevice().displayNameRes())
                 )
                 DiagnosticItem(
-                    label = "Overlay Permission",
-                    value = if (Settings.canDrawOverlays(context)) "Granted" else "Denied"
+                    label = stringResource(R.string.ui_diag_overlay_permission),
+                    value = if (Settings.canDrawOverlays(context)) context.getString(R.string.perm_status_granted) else context.getString(R.string.l10n_denied)
                 )
                 DiagnosticItem(
-                    label = "Shizuku Status",
-                    value = if (ShizukuManager.isBinderAvailable() && ShizukuManager.hasPermission()) "Authorized" else "Not Connected"
+                    label = stringResource(R.string.ui_diag_shizuku_status),
+                    value = if (ShizukuManager.isBinderAvailable() && ShizukuManager.hasPermission()) context.getString(R.string.l10n_authorized) else context.getString(R.string.l10n_not_connected)
                 )
                 DiagnosticItem(
-                    label = "Island Geometry",
-                    value = "${settings.width.toInt()}x${settings.height.toInt()}dp (Y: ${settings.yOffset.toInt()}dp, R: ${settings.cornerRadius.toInt()}dp, Opacity: ${(settings.opacity * 100).toInt()}%)"
+                    label = stringResource(R.string.ui_diag_island_geometry),
+                    value = context.getString(R.string.l10n_1_d_2_d_dp_y_3_d_dp_r_4_d_dp_opacity_5_d, settings.width.toInt(), settings.height.toInt(), settings.yOffset.toInt(), settings.cornerRadius.toInt(), (settings.opacity * 100).toInt())
                 )
             }
         }

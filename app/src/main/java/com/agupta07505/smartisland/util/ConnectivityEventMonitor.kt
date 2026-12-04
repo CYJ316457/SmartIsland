@@ -33,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import com.agupta07505.smartisland.R
 
 class ConnectivityEventMonitor(
     private val context: Context,
@@ -52,6 +53,21 @@ class ConnectivityEventMonitor(
     private var vpnJob: Job? = null
     private var wifiOffJob: Job? = null
     private var vpnOffJob: Job? = null
+    private var wifiHasName = false
+    private var vpnLocation: String? = null
+    private var vpnTextRes = R.string.l10n_secure_connection_active
+
+    /** 语言切换只更新已显示卡片，不重试网络请求或重启移除计时。 */
+    fun refreshLabels() {
+        repository.updateNotification(KEY_WIFI) { it.copy(appName = context.getString(R.string.ui_app_wifi),
+            text = context.getString(if (wifiHasName) R.string.expanded_bluetooth_connected else R.string.l10n_wi_fi_connected)) }
+        repository.updateNotification(KEY_WIFI_OFF) { it.copy(appName = context.getString(R.string.ui_app_wifi),
+            text = context.getString(R.string.ui_disconnected)) }
+        repository.updateNotification(KEY_VPN) { it.copy(appName = context.getString(R.string.ui_app_vpn),
+            title = vpnLocation ?: context.getString(R.string.demo_vpn_connected), text = context.getString(vpnTextRes)) }
+        repository.updateNotification(KEY_VPN_OFF) { it.copy(appName = context.getString(R.string.ui_app_vpn),
+            title = context.getString(R.string.ui_vpn_disconnected), text = context.getString(R.string.ui_traffic_unprotected)) }
+    }
 
     fun start() {
         val cm = connectivityManager ?: return
@@ -156,9 +172,9 @@ class ConnectivityEventMonitor(
                 IslandNotification(
                     key = KEY_WIFI_OFF,
                     packageName = "com.android.systemui",
-                    appName = "Wi-Fi",
+                    appName = context.getString(R.string.ui_app_wifi),
                     title = lostSsid ?: "Wi-Fi",
-                    text = "Disconnected",
+                    text = context.getString(R.string.ui_disconnected),
                     category = "wifi_disconnected",
                     mode = IslandMode.Bluetooth,
                     timeMillis = System.currentTimeMillis()
@@ -171,13 +187,14 @@ class ConnectivityEventMonitor(
     }
 
     private fun postWifi(ssid: String?) {
+        wifiHasName = ssid != null
         repository.postNotification(
             IslandNotification(
                 key = KEY_WIFI,
                 packageName = "com.android.systemui",
-                appName = "Wi-Fi",
+                appName = context.getString(R.string.ui_app_wifi),
                 title = ssid ?: "Wi-Fi",
-                text = if (ssid != null) "Connected" else "Wi-Fi connected",
+                text = if (ssid != null) context.getString(R.string.expanded_bluetooth_connected) else context.getString(R.string.l10n_wi_fi_connected),
                 category = "wifi",
                 mode = IslandMode.Bluetooth,
                 timeMillis = System.currentTimeMillis()
@@ -273,9 +290,9 @@ class ConnectivityEventMonitor(
                 IslandNotification(
                     key = KEY_VPN_OFF,
                     packageName = "com.android.systemui",
-                    appName = "VPN",
-                    title = "VPN disconnected",
-                    text = "Traffic is not protected",
+                    appName = context.getString(R.string.ui_app_vpn),
+                    title = context.getString(R.string.ui_vpn_disconnected),
+                    text = context.getString(R.string.ui_traffic_unprotected),
                     category = "vpn_disconnected",
                     mode = IslandMode.Bluetooth,
                     timeMillis = System.currentTimeMillis()
@@ -290,7 +307,7 @@ class ConnectivityEventMonitor(
     private fun showVpn(network: Network) {
         vpnJob?.cancel()
         vpnJob = scope.launch {
-            postVpn("VPN connected", if (settingsProvider().allowNetworkChecks) "Finding location…" else "Secure connection active")
+            postVpn(null, if (settingsProvider().allowNetworkChecks) R.string.l10n_finding_location else R.string.l10n_secure_connection_active)
             if (settingsProvider().allowNetworkChecks) {
                 // The tunnel needs a moment before traffic flows through it, so retry a few times.
                 var location: String? = null
@@ -302,21 +319,23 @@ class ConnectivityEventMonitor(
                 if (location == null) {
                     runCatching { AppLogRecorder.w(TAG, "VPN location lookup failed after $LOOKUP_ATTEMPTS attempts") }
                 }
-                postVpn(location ?: "VPN connected", if (location != null) "VPN connected" else "Secure connection active", autoExpand = false)
+                postVpn(location, if (location != null) R.string.demo_vpn_connected else R.string.l10n_secure_connection_active, autoExpand = false)
             }
             delay(TRANSIENT_DISPLAY_MS)
             repository.removeNotification(KEY_VPN)
         }
     }
 
-    private fun postVpn(title: String, text: String, autoExpand: Boolean = true) {
+    private fun postVpn(location: String?, textRes: Int, autoExpand: Boolean = true) {
+        vpnLocation = location
+        vpnTextRes = textRes
         repository.postNotification(
             IslandNotification(
                 key = KEY_VPN,
                 packageName = "com.android.systemui",
-                appName = "VPN",
-                title = title,
-                text = text,
+                appName = context.getString(R.string.ui_app_vpn),
+                title = location ?: context.getString(R.string.demo_vpn_connected),
+                text = context.getString(textRes),
                 category = "vpn",
                 mode = IslandMode.Bluetooth,
                 timeMillis = System.currentTimeMillis()

@@ -10,6 +10,7 @@ package com.agupta07505.smartisland.util
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.INotificationRepository
 import com.agupta07505.smartisland.data.OrientationState
 import com.agupta07505.smartisland.data.SmartIslandSettings
@@ -45,7 +46,7 @@ data class LabProgress(
     val stageIndex: Int = 0,
     val stageCount: Int = 0,
     val stage: LabStage? = null,
-    val stepTitle: String = "",
+    @androidx.annotation.StringRes val stepTitleRes: Int = 0,
     val finished: Boolean = false
 )
 
@@ -107,7 +108,7 @@ object LandscapeDemo {
                         }
                         _progress.value = LabProgress(
                             running = true, stageIndex = index, stageCount = stages.size,
-                            stage = stage, stepTitle = step.title
+                            stage = stage, stepTitleRes = step.titleRes
                         )
                         for (action in step.actions) perform(appContext, repo, action)
                         delay(step.holdMs)
@@ -159,42 +160,43 @@ object LandscapeDemo {
         val key = keyFor(card)
         val pi = noop(context)
         fun button(title: String) = IslandNotificationAction(title = title, pendingIntent = pi)
+        fun s(res: Int) = context.getString(res)
         fun chat(title: String, text: String) = IslandNotification(
-            key = key, packageName = "com.demo.chat", appName = "Chat", title = title, text = text,
+            key = key, packageName = "com.demo.chat", appName = s(R.string.demo_chat_app), title = title, text = text,
             mode = IslandMode.Notification, timeMillis = now
         )
         return when (card) {
             LabCard.MUSIC -> IslandNotification(
-                key = key, packageName = "com.spotify.music", appName = "Music",
-                title = "Midnight City", text = "M83",
-                actionIntents = listOf(button("Previous"), button("Pause"), button("Next")),
+                key = key, packageName = "com.spotify.music", appName = s(R.string.demo_music_app),
+                title = s(R.string.demo_track_title), text = s(R.string.demo_track_artist),
+                actionIntents = listOf(button(s(R.string.demo_previous)), button(s(R.string.demo_pause)), button(s(R.string.demo_next))),
                 mediaPositionMs = 92_000L, mediaDurationMs = 243_000L, mediaIsPlaying = true,
                 mode = IslandMode.Music, timeMillis = now
             )
             LabCard.MESSAGE -> IslandNotification(
-                key = key, packageName = "com.google.android.apps.messaging", appName = "Messages",
-                title = "Sam", text = "Are we still on for tonight?",
-                bigText = "Are we still on for tonight? I booked the table for 8.",
+                key = key, packageName = "com.google.android.apps.messaging", appName = s(R.string.demo_messages_app),
+                title = s(R.string.demo_sender), text = s(R.string.demo_message_text),
+                bigText = s(R.string.demo_message_bigtext),
                 mode = IslandMode.Notification, timeMillis = now
             )
             LabCard.DOWNLOAD -> IslandNotification(
                 key = key, packageName = "com.android.chrome", appName = "Chrome",
-                title = "holiday-video.mp4", text = "62% • 4.2 MB/s", progress = 62, progressMax = 100,
+                title = s(R.string.demo_file_video), text = s(R.string.demo_percent_speed), progress = 62, progressMax = 100,
                 mode = IslandMode.DownloadUpload, transferKind = TransferKind.DOWNLOAD,
-                transferDetail = "4.2 MB/s • 3 min left", timeMillis = now
+                transferDetail = s(R.string.demo_speed_left), timeMillis = now
             )
-            LabCard.SIBLING_A -> chat("Ana", "Lunch tomorrow?")
-            LabCard.SIBLING_B -> chat("Ben", "Sent you the file")
-            LabCard.SIBLING_C -> chat("Cleo", "Call me when you can")
+            LabCard.SIBLING_A -> chat("Ana", s(R.string.demo_sibling_a_text))
+            LabCard.SIBLING_B -> chat("Ben", s(R.string.demo_sibling_b_text))
+            LabCard.SIBLING_C -> chat("Cleo", s(R.string.demo_sibling_c_text))
             LabCard.CALL -> IslandNotification(
-                key = key, packageName = "com.google.android.dialer", appName = "Phone",
-                title = "Alex Morgan", text = "Incoming call",
-                actionIntents = listOf(button("Decline"), button("Answer")),
+                key = key, packageName = "com.google.android.dialer", appName = s(R.string.demo_phone_app),
+                title = s(R.string.demo_caller), text = s(R.string.demo_incoming_call),
+                actionIntents = listOf(button(s(R.string.demo_decline)), button(s(R.string.demo_answer))),
                 mode = IslandMode.IncomingCall, timeMillis = now
             )
             LabCard.PLUG -> IslandNotification(
-                key = key, packageName = "com.android.systemui", appName = "System",
-                title = "Plugged in", text = "78%", category = "battery_plugged_in",
+                key = key, packageName = "com.android.systemui", appName = s(R.string.demo_system_app),
+                title = s(R.string.demo_plugged_in), text = "78%", category = "battery_plugged_in",
                 mode = IslandMode.Battery, timeMillis = now
             )
         }

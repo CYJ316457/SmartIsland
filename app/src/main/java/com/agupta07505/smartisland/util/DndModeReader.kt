@@ -23,30 +23,30 @@ object DndModeReader {
     fun read(context: Context): ModeStatus {
         val nm = notificationManager(context) ?: return ModeStatus.Off
         val filter = runCatching { nm.currentInterruptionFilter }.getOrDefault(DndModes.FILTER_UNKNOWN)
-        val rule = activeRule(nm)
+        val rule = activeRule(context, nm)
         if (rule != null) return rule.copy(filter = if (DndModes.filterActive(filter)) filter else 0)
-        return DndModes.fromFilter(filter)
+        return DndModes.fromFilter(context, filter)
     }
 
-    private fun activeRule(nm: NotificationManager): ModeStatus? {
+    private fun activeRule(context: Context, nm: NotificationManager): ModeStatus? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return null
         val active = runCatching {
             nm.automaticZenRules.entries.mapNotNull { (id, rule) ->
-                if (nm.getAutomaticZenRuleState(id) == Condition.STATE_TRUE) rule.toStatus() else null
+                if (nm.getAutomaticZenRuleState(id) == Condition.STATE_TRUE) rule.toStatus(context) else null
             }
         }.getOrNull().orEmpty()
         return DndModes.pick(active)
     }
 
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
-    private fun AutomaticZenRule.toStatus(): ModeStatus {
+    private fun AutomaticZenRule.toStatus(context: Context): ModeStatus {
         val kind = kindOf(this)
         // The icon lives in the package that owns the mode: the system for Android's modes, the phone maker's app for its own.
         val iconPackage = runCatching { owner?.packageName ?: configurationActivity?.packageName }.getOrNull().orEmpty()
         return ModeStatus(
             active = true,
             kind = kind,
-            name = DndModes.withName(kind, name),
+            name = DndModes.withName(context, kind, name),
             fromRule = true,
             iconRes = runCatching { iconResId }.getOrDefault(0),
             iconPackage = iconPackage

@@ -22,6 +22,23 @@ import org.junit.Before
 import org.junit.Test
 
 class LiveActivityParserTest {
+    @Test
+    fun etaMinutesAcceptsChineseSuffixAndKeepsEnglishInput() {
+        assertEquals("8", LiveActivityParser.etaMinutes("骑手预计8分钟后到达"))
+        assertEquals("12", LiveActivityParser.etaMinutes("剩餘12分鐘"))
+        assertEquals("5", LiveActivityParser.etaMinutes("Arriving in 5 min"))
+        assertNull(LiveActivityParser.etaMinutes("已送达"))
+    }
+
+    @Test
+    fun shortMinutesRequireTimeContextAndNeverConsumeDistance() {
+        assertEquals("8", LiveActivityParser.etaMinutes("Arriving in 8 m"))
+        assertEquals("8", LiveActivityParser.etaMinutes("8 m"))
+        assertEquals("6", LiveActivityParser.etaMinutes("ETA: 6m • 200 m away"))
+        assertNull(LiveActivityParser.etaMinutes("200 m away"))
+        assertNull(LiveActivityParser.etaMinutes("Distance: 8 m"))
+        assertNull(LiveActivityParser.etaMinutes("800 meters"))
+    }
 
     @Before
     fun setUp() {

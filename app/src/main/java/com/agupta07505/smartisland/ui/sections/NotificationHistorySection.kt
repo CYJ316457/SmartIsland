@@ -98,6 +98,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.ui.historyModeLabelRes
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.INotificationHistoryRepository
 import com.agupta07505.smartisland.data.NotificationHistoryEntry
@@ -268,7 +269,7 @@ fun NotificationHistorySection(
                             if (selectedFilterPackage == targetApp.packageName) {
                                 selectedFilterPackage = null
                             }
-                            Toast.makeText(context, "Deleted $deleted notifications from ${targetApp.appName}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.l10n_deleted_1_d_notifications_from_2_s, deleted, targetApp.appName), Toast.LENGTH_SHORT).show()
                         }
                         packageToDeleteConfirm = null
                     },
@@ -381,7 +382,7 @@ fun NotificationHistorySection(
                                      color = MaterialTheme.colorScheme.onSurface
                                  )
                                  Text(
-                                     text = if (settings.enableNotificationHistory) "Logging active • On-device private" else "Disabled",
+                                     text = if (settings.enableNotificationHistory) stringResource(R.string.l10n_logging_active_on_device_private) else stringResource(R.string.card_notification_history_status_disabled),
                                      style = MaterialTheme.typography.bodySmall,
                                      color = if (settings.enableNotificationHistory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                  )
@@ -521,19 +522,19 @@ fun NotificationHistorySection(
                                 ) {
                                     Icon(
                                         Icons.Rounded.FilterList,
-                                        contentDescription = "Retention filter",
+                                        contentDescription = stringResource(R.string.ui_retention_filter),
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
                                         text = when (settings.notificationHistoryRetentionHours) {
-                                            24 -> "24 Hours"
-                                            72 -> "3 Days"
-                                            168 -> "7 Days"
-                                            720 -> "30 Days"
-                                            -1 -> "Forever"
-                                            else -> "3 Days"
+                                            24 -> stringResource(R.string.l10n_24_hours)
+                                            72 -> stringResource(R.string.l10n_3_days)
+                                            168 -> stringResource(R.string.l10n_7_days)
+                                            720 -> stringResource(R.string.l10n_30_days)
+                                            -1 -> stringResource(R.string.l10n_forever)
+                                            else -> stringResource(R.string.l10n_3_days)
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Medium
@@ -560,7 +561,7 @@ fun NotificationHistorySection(
                                                 {
                                                     Icon(
                                                         Icons.Rounded.Check,
-                                                        contentDescription = "Selected",
+                                                        contentDescription = stringResource(R.string.ui_selected),
                                                         tint = MaterialTheme.colorScheme.primary,
                                                         modifier = Modifier.size(16.dp)
                                                     )
@@ -593,7 +594,7 @@ fun NotificationHistorySection(
                             trailingIcon = {
                                 if (searchQuery.isNotEmpty()) {
                                     IconButton(onClick = { searchQuery = "" }) {
-                                        Icon(Icons.Rounded.Clear, contentDescription = "Clear search", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Icon(Icons.Rounded.Clear, contentDescription = stringResource(R.string.settings_search_clear), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             },
@@ -692,7 +693,7 @@ fun NotificationHistorySection(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(
-                                        text = "Filter: $activeAppName",
+                                        text = stringResource(R.string.history_filter_active, activeAppName.orEmpty()),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -701,7 +702,7 @@ fun NotificationHistorySection(
                                         onClick = { selectedFilterPackage = null },
                                         modifier = Modifier.size(20.dp)
                                     ) {
-                                        Icon(Icons.Rounded.Close, contentDescription = "Clear app filter", tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_clear_app_filter), tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(14.dp))
                                     }
                                 }
                             }
@@ -715,9 +716,9 @@ fun NotificationHistorySection(
                             Text(
                                 text = if (selectedFilterPackage != null) {
                                     val activeName = appSummaries.find { it.packageName == selectedFilterPackage }?.appName ?: selectedFilterPackage
-                                    "$activeName: ${filteredEntries.size} logs"
+                                    context.getString(R.string.l10n_1_s_2_d_logs, activeName, filteredEntries.size)
                                 } else {
-                                    "${filteredEntries.size} saved"
+                                    context.getString(R.string.l10n_1_d_saved, filteredEntries.size)
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -826,7 +827,7 @@ fun NotificationHistorySection(
                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
                             ) {
                                 Text(
-                                    text = dateHeader,
+                                    text = historyDayLabel(dateHeader),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -874,9 +875,11 @@ private fun NotificationHistoryItemCard(
     var isExpanded by remember { mutableStateOf(false) }
     val appIcon = rememberAppIcon(entry.packageName)
 
-    val timeFormatted = remember(entry.postTimeMillis) {
-        val sdf = SimpleDateFormat("h:mm a", Locale.getDefault())
-        sdf.format(Date(entry.postTimeMillis))
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val is24Hour = android.text.format.DateFormat.is24HourFormat(context)
+    val timeFormatted = remember(entry.postTimeMillis, locale, is24Hour) {
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, if (is24Hour) "HHmm" else "hmma")
+        SimpleDateFormat(pattern, locale).format(Date(entry.postTimeMillis))
     }
 
     Card(
@@ -937,7 +940,7 @@ private fun NotificationHistoryItemCard(
                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
                     ) {
                         Text(
-                            text = entry.mode,
+                            text = stringResource(historyModeLabelRes(entry.mode)),
                             style = MaterialTheme.typography.labelSmall,
                             fontSize = 10.sp,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -960,7 +963,7 @@ private fun NotificationHistoryItemCard(
                 ) {
                     Icon(
                         Icons.Rounded.Delete,
-                        contentDescription = "Delete entry",
+                        contentDescription = stringResource(R.string.ui_delete_entry),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         modifier = Modifier.size(16.dp)
                     )
@@ -991,7 +994,7 @@ private fun NotificationHistoryItemCard(
 
             if (entry.text.length > 120 || entry.title.length > 80) {
                 Text(
-                    text = if (isExpanded) "Show less" else "Show more",
+                    text = if (isExpanded) stringResource(R.string.l10n_show_less) else stringResource(R.string.l10n_show_more),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
@@ -1034,7 +1037,7 @@ private fun NotificationHistoryItemCard(
                             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             context.startActivity(launchIntent)
                         } else {
-                            Toast.makeText(context, "App not installed", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.l10n_app_not_installed), Toast.LENGTH_SHORT).show()
                         }
                     },
                     shape = RoundedCornerShape(8.dp),
@@ -1055,7 +1058,7 @@ private fun NotificationHistoryItemCard(
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                         val clip = ClipData.newPlainText(context.getString(R.string.ui_smartisland_notification), fullText)
                         clipboard?.setPrimaryClip(clip)
-                        Toast.makeText(context, "Notification text copied", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.l10n_notification_text_copied), Toast.LENGTH_SHORT).show()
                     },
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
@@ -1110,12 +1113,12 @@ private fun AppFilterDialog(
                         )
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close), modifier = Modifier.size(18.dp))
                     }
                 }
 
                 Text(
-                    text = "Select an app to view its notifications, or choose All Apps to see all logs together.",
+                    text = stringResource(R.string.ui_history_pick_app),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1179,7 +1182,7 @@ private fun AppFilterDialog(
                                 if (isAllSelected) {
                                     Icon(
                                         Icons.Rounded.Check,
-                                        contentDescription = "Selected",
+                                        contentDescription = stringResource(R.string.ui_selected),
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -1244,7 +1247,8 @@ private fun AppFilterDialog(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "${app.count} notification${if (app.count == 1) "" else "s"}",
+                                        text = if (app.count == 1) stringResource(R.string.history_notification_one)
+                                        else stringResource(R.string.history_notification_many, app.count),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1253,7 +1257,7 @@ private fun AppFilterDialog(
                                 if (isSelected) {
                                     Icon(
                                         Icons.Rounded.Check,
-                                        contentDescription = "Selected",
+                                        contentDescription = stringResource(R.string.ui_selected),
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -1300,18 +1304,18 @@ private fun DeleteByAppDialog(
                     ) {
                         Icon(Icons.Rounded.Apps, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Text(
-                            text = "Delete by App",
+                            text = stringResource(R.string.btn_delete_app_history),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close), modifier = Modifier.size(18.dp))
                     }
                 }
 
                 Text(
-                    text = "Select an app to filter or delete all recorded notification logs for that app.",
+                    text = stringResource(R.string.ui_history_delete_app_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1371,7 +1375,8 @@ private fun DeleteByAppDialog(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "${app.count} notification${if (app.count == 1) "" else "s"}",
+                                        text = if (app.count == 1) stringResource(R.string.history_notification_one)
+                                        else stringResource(R.string.history_notification_many, app.count),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1383,7 +1388,7 @@ private fun DeleteByAppDialog(
                                 ) {
                                     Icon(
                                         Icons.Rounded.Delete,
-                                        contentDescription = "Delete all from ${app.appName}",
+                                        contentDescription = stringResource(R.string.history_delete_all_from, app.appName),
                                         tint = MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -1404,9 +1409,14 @@ private fun NotificationDetailDialog(
     onDelete: () -> Unit,
     onDeleteAllFromApp: () -> Unit
 ) {
-    val fullDateFormatted = remember(entry.postTimeMillis) {
-        val sdf = SimpleDateFormat("EEEE, MMMM d, yyyy • h:mm:ss a", Locale.getDefault())
-        sdf.format(Date(entry.postTimeMillis))
+    val context = LocalContext.current
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val is24Hour = android.text.format.DateFormat.is24HourFormat(context)
+    val fullDateFormatted = remember(entry.postTimeMillis, locale, is24Hour) {
+        val date = Date(entry.postTimeMillis)
+        val day = java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL, locale).format(date)
+        val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, if (is24Hour) "HHmmss" else "hmmssa")
+        day + " • " + SimpleDateFormat(pattern, locale).format(date)
     }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -1436,7 +1446,7 @@ private fun NotificationDetailDialog(
                         modifier = Modifier.size(24.dp)
                     )
                     Text(
-                        text = "Message Inspection Details",
+                        text = stringResource(R.string.ui_message_inspection_details),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -1452,26 +1462,26 @@ private fun NotificationDetailDialog(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    DetailFieldItem(label = "Application", value = "${entry.appName} (${entry.packageName})")
+                    DetailFieldItem(label = stringResource(R.string.ui_field_application), value = "${entry.appName} (${entry.packageName})")
                     if (entry.title.isNotBlank()) {
-                        DetailFieldItem(label = "Title", value = entry.title)
+                        DetailFieldItem(label = stringResource(R.string.ui_field_title), value = entry.title)
                     }
                     if (entry.text.isNotBlank()) {
-                        DetailFieldItem(label = "Text Content", value = entry.text)
+                        DetailFieldItem(label = stringResource(R.string.ui_field_text), value = entry.text)
                     }
                     if (!entry.subText.isNullOrBlank()) {
-                        DetailFieldItem(label = "SubText", value = entry.subText)
+                        DetailFieldItem(label = stringResource(R.string.ui_field_subtext), value = entry.subText)
                     }
-                    DetailFieldItem(label = "Received Time", value = fullDateFormatted)
+                    DetailFieldItem(label = stringResource(R.string.ui_field_received_time), value = fullDateFormatted)
                     if (!entry.category.isNullOrBlank()) {
-                        DetailFieldItem(label = "Category", value = entry.category)
+                        DetailFieldItem(label = stringResource(R.string.ui_field_category), value = entry.category)
                     }
                     if (!entry.channelId.isNullOrBlank()) {
-                        DetailFieldItem(label = "Channel ID", value = entry.channelId)
+                        DetailFieldItem(label = stringResource(R.string.ui_field_channel_id), value = entry.channelId)
                     }
-                    DetailFieldItem(label = "Island Mode", value = entry.mode)
+                    DetailFieldItem(label = stringResource(R.string.ui_field_island_mode), value = stringResource(historyModeLabelRes(entry.mode)))
                     if (entry.actionTitles.isNotEmpty()) {
-                        DetailFieldItem(label = "Action Buttons", value = entry.actionTitles.joinToString(", "))
+                        DetailFieldItem(label = stringResource(R.string.ui_field_action_buttons), value = entry.actionTitles.joinToString(", "))
                     }
                 }
 
@@ -1537,24 +1547,31 @@ private fun DetailFieldItem(label: String, value: String) {
     }
 }
 
-private fun groupEntriesByDay(entries: List<NotificationHistoryEntry>): Map<String, List<NotificationHistoryEntry>> {
-    val result = linkedMapOf<String, MutableList<NotificationHistoryEntry>>()
-    val calToday = Calendar.getInstance()
-    val calYesterday = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
-    val calEntry = Calendar.getInstance()
-    val fullDateFormat = SimpleDateFormat("EEEE, MMMM d, yyyy", Locale.getDefault())
-
+private fun groupEntriesByDay(entries: List<NotificationHistoryEntry>): Map<Long, List<NotificationHistoryEntry>> {
+    val result = linkedMapOf<Long, MutableList<NotificationHistoryEntry>>()
+    val calendar = Calendar.getInstance()
     for (entry in entries) {
-        calEntry.timeInMillis = entry.postTimeMillis
-        val header = when {
-            isSameDay(calToday, calEntry) -> "Today"
-            isSameDay(calYesterday, calEntry) -> "Yesterday"
-            else -> fullDateFormat.format(Date(entry.postTimeMillis))
-        }
-        val list = result.getOrPut(header) { mutableListOf() }
-        list.add(entry)
+        calendar.timeInMillis = entry.postTimeMillis
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        result.getOrPut(calendar.timeInMillis) { mutableListOf() }.add(entry)
     }
     return result
+}
+
+@Composable
+private fun historyDayLabel(dayMillis: Long): String {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val day = Calendar.getInstance().apply { timeInMillis = dayMillis }
+    val today = Calendar.getInstance()
+    val yesterday = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
+    return when {
+        isSameDay(day, today) -> stringResource(R.string.l10n_today)
+        isSameDay(day, yesterday) -> stringResource(R.string.l10n_yesterday)
+        else -> java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL, locale).format(Date(dayMillis))
+    }
 }
 
 private fun isSameDay(cal1: Calendar, cal2: Calendar): Boolean {

@@ -89,7 +89,7 @@ private val PAUSE_WORDS = listOf("pause", "pausa", "pausar", "sospendi", "interr
 private val RESUME_WORDS = listOf("resume", "continue", "unpause", "play", "start", "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить")
 private val STOP_WORDS = listOf("stop", "finish", "save", "detener", "parar", "arrêter", "beenden", "停止", "结束", "стоп")
 private val RESET_WORDS = listOf("reset", "cancel", "clear", "delete", "dismiss", "annuler", "abbrechen", "eliminar", "borrar", "重置", "取消")
-private val LAP_WORDS = listOf("lap", "split", "vuelta", "tour", "runde", "分段")
+private val LAP_WORDS = listOf("lap", "split", "vuelta", "tour", "runde", "分段", "计次", "計次")
 
 private val ADD_MINUTE_SIGN = Regex("""(?<![\d:])\+\s*0?1(:00)?\s*(m|min|mins|minute|minutes)?(?![\d:a-z])""")
 private val ADD_MINUTE_WORDS = Regex("""(add|extend|more|another)\s*(an?\s*)?(1|one)\s*(m|min|mins|minute|minutes)\b""")

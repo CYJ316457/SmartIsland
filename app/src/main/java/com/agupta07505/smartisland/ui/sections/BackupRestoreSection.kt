@@ -110,7 +110,7 @@ fun BackupRestoreSection(
                 withContext(Dispatchers.Main) {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.toast_backup_export_failed, e.localizedMessage ?: "IO Error"),
+                        context.getString(R.string.toast_backup_export_failed, e.localizedMessage ?: context.getString(R.string.l10n_io_error)),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -151,7 +151,7 @@ fun BackupRestoreSection(
                 withContext(Dispatchers.Main) {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.toast_backup_restore_failed, e.localizedMessage ?: "Read Error"),
+                        context.getString(R.string.toast_backup_restore_failed, e.localizedMessage ?: context.getString(R.string.l10n_read_error)),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -453,9 +453,14 @@ fun BackupRestoreSection(
 
     if (showRestoreDialog && pendingRestoreSettings != null) {
         val metadata = pendingRestoreMetadata
+        val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+        val is24Hour = android.text.format.DateFormat.is24HourFormat(context)
         val dateStr = metadata?.let {
-            SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(it.timestamp))
-        } ?: "Unknown"
+            val date = Date(it.timestamp)
+            val day = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, locale).format(date)
+            val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, if (is24Hour) "HHmm" else "hmma")
+            day + " • " + SimpleDateFormat(pattern, locale).format(date)
+        } ?: context.getString(R.string.l10n_unknown)
 
         AlertDialog(
             onDismissRequest = {
@@ -481,7 +486,7 @@ fun BackupRestoreSection(
                         R.string.dialog_restore_confirm_desc,
                         metadata?.settingsCount ?: 40,
                         dateStr,
-                        metadata?.appVersion ?: "7.0.0"
+                        metadata?.appVersion?.takeIf { it.isNotBlank() && it != "Unknown" } ?: context.getString(R.string.l10n_unknown)
                     ),
                     style = MaterialTheme.typography.bodyMedium
                 )

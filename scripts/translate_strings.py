@@ -1,21 +1,23 @@
 
 import copy
+import argparse
+import hashlib
+import json
 import re
+import sys
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-import requests
-
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "app" / "src" / "main" / "res"
-SOURCE = RES / "values" / "strings.xml"
+SOURCE = RES / "values-en" / "strings.xml"
+CACHE = ROOT / ".translation-cache"
 API = "http://127.0.0.1:5000/translate"
 
 LANGUAGES = {
     "Brazilian Portuguese": ("pt", "values-pt-rBR"),
     "Spanish": ("es", "values-es"),
-    "Simplified Chinese": ("zh", "values-zh-rCN"),
     "Japanese": ("ja", "values-ja"),
 }
 
@@ -41,6 +43,8 @@ def sanitize_for_android_xml(text):
 
 
 def translate(text, language):
+    import requests
+
     if not text or not text.strip():
         return text
 
@@ -55,7 +59,6 @@ def translate(text, language):
         protected[idx] = (token, match.group())
         return token
 
-    original = text
     cleaned_input = PLACEHOLDER.sub(replace, cleaned_input)
 
     for attempt in range(3):
@@ -90,7 +93,7 @@ def translate(text, language):
             token_residue = re.search(r"Z[XQ].*?Q[XZ]", result, re.IGNORECASE)
             all_restored = all(val in result for _, val in protected.values())
             if token_residue or not all_restored:
-                return original
+                return None
 
             return sanitize_for_android_xml(result)
 
@@ -160,9 +163,33 @@ def save_xml(root, destination):
     )
 
 
+def source_fingerprint(element):
+    element = copy.deepcopy(element)
+    element.tail = None
+    return hashlib.sha256(ET.tostring(element, encoding="utf-8")).hexdigest()
+
+
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="从英文资源生成其他语种；默认中文由人工维护")
+    parser.add_argument("--dry-run", action="store_true", help="只报告本地资源差异，不联网、不写文件")
+    args = parser.parse_args()
     if not SOURCE.exists():
         raise SystemExit(f"English source not found: {SOURCE}")
+
+    source_root = ET.parse(SOURCE).getroot()
+    if args.dry_run:
+        print(f"英文源：{SOURCE.relative_to(ROOT).as_posix()}")
+        print("默认中文由人工维护；不生成旧中文目录，不覆盖已有中文。")
+        source_keys = {resource_key(element) for element in source_root}
+        for name, (_, folder) in LANGUAGES.items():
+            destination = RES / folder / "strings.xml"
+            existing = {resource_key(e) for e in ET.parse(destination).getroot()} if destination.exists() else set()
+            print(f"{name}：缺少{len(source_keys - existing)}个键；已有译文需人工复核原文变化。")
+        return
+
+    import requests
 
     try:
         requests.get(API.replace("/translate", "/languages"), timeout=5).raise_for_status()
@@ -183,8 +210,6 @@ def main():
     if choice not in ("1", "2"):
         raise SystemExit("Invalid choice.")
 
-    source_root = ET.parse(SOURCE).getroot()
-
     for name, (language, folder) in LANGUAGES.items():
         destination = RES / folder / "strings.xml"
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -199,11 +224,17 @@ def main():
 
         output_root = ET.Element("resources")
         failures = 0
+        cache_file = CACHE / f"{folder}.json"
+        fingerprints = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.exists() else {}
+        next_fingerprints = {}
+        unverified = []
 
         print(f"\n{name}: {destination.relative_to(ROOT)}")
 
         for source_element in source_root:
             key = resource_key(source_element)
+            cache_key = "/".join(key)
+            fingerprint = source_fingerprint(source_element)
 
             if source_element.get("translatable") == "false":
                 output_root.append(copy.deepcopy(source_element))
@@ -211,6 +242,10 @@ def main():
 
             if choice == "1" and key in existing:
                 output_root.append(copy.deepcopy(existing[key]))
+                if fingerprints.get(cache_key) != fingerprint:
+                    unverified.append(cache_key)
+                if cache_key in fingerprints:
+                    next_fingerprints[cache_key] = fingerprints[cache_key]
                 continue
 
             element = copy.deepcopy(source_element)
@@ -224,17 +259,25 @@ def main():
                     failures += 1
                     if key in existing:
                         output_root.append(copy.deepcopy(existing[key]))
+                        if cache_key in fingerprints:
+                            next_fingerprints[cache_key] = fingerprints[cache_key]
                     else:
                         output_root.append(copy.deepcopy(source_element))
                     continue
 
             output_root.append(element)
+            next_fingerprints[cache_key] = fingerprint
 
         if failures:
             print(f"Warning: {failures} resource(s) could not be translated.")
+        if unverified:
+            print(f"需要人工复核原文变化/未知源版本：{len(unverified)}项。已有译文已保留。")
+            print(", ".join(unverified))
 
         save_xml(output_root, destination)
-        print("Saved.")
+        CACHE.mkdir(exist_ok=True)
+        cache_file.write_text(json.dumps(next_fingerprints, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"已保存。翻译失败{failures}项，待复核{len(unverified)}项；保存不代表验收通过。")
 
     print("\nFinished. Review the generated XML before building.")
 

@@ -20,6 +20,8 @@ import com.agupta07505.smartisland.model.IslandNotification
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 @Composable
 fun OverlayIsland(
@@ -97,13 +99,14 @@ fun OverlayIsland(
     }
 
     val isContentRedacted = isLocked && settings.lockScreenPrivacy == "AppIconOnly"
+    val hiddenContentText = stringResource(R.string.ui_contents_hidden)
     val processedNotifications = remember(notifications, isContentRedacted) {
         if (isContentRedacted) {
             notifications.map { notif ->
                 if (notif.mode == com.agupta07505.smartisland.model.IslandMode.Notification) {
                     notif.copy(
                         title = notif.appName,
-                        text = "Contents hidden",
+                        text = hiddenContentText,
                         actionIntents = emptyList(),
                         media = emptyList()
                     )

@@ -268,7 +268,7 @@ private fun PauseToggle(paused: Boolean, onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-            contentDescription = if (paused) "Resume widget switching" else "Pause widget switching",
+            contentDescription = if (paused) stringResource(R.string.l10n_resume_widget_switching) else stringResource(R.string.l10n_pause_widget_switching),
             tint = Color.White,
             modifier = Modifier.size(18.dp)
         )
@@ -279,7 +279,7 @@ private fun PauseToggle(paused: Boolean, onClick: () -> Unit) {
 private fun ClockTimeText(frame: IdleWidgetFrame, right: Boolean) {
     val context = LocalContext.current
     val is24 = android.text.format.DateFormat.is24HourFormat(context)
-    val locale = Locale.getDefault()
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val format = remember(is24, right, locale) {
         SimpleDateFormat(if (right) "mm" else if (is24) "HH" else "h", locale)
     }
@@ -291,7 +291,7 @@ private fun ClockTimeText(frame: IdleWidgetFrame, right: Boolean) {
 private fun ClockIslandBody(frame: IdleWidgetFrame) {
     val context = LocalContext.current
     val is24 = android.text.format.DateFormat.is24HourFormat(context)
-    val locale = Locale.getDefault()
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val timeFormat = remember(is24, locale) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm a", locale) }
     val dateFormat = remember(locale) {
         SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)
@@ -319,7 +319,7 @@ private fun ClockIslandBody(frame: IdleWidgetFrame) {
 @Composable
 private fun DateIslandBody(frame: IdleWidgetFrame) {
     val context = LocalContext.current
-    val locale = Locale.getDefault()
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val is24 = android.text.format.DateFormat.is24HourFormat(context)
     val text = remember(frame.data.nowMs, locale) {
         val date = Date(frame.data.nowMs)
@@ -354,7 +354,7 @@ private fun DateIslandBody(frame: IdleWidgetFrame) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(imageVector = Icons.Rounded.Event, contentDescription = null, tint = RED, modifier = Modifier.size(14.dp))
                     Text(
-                        text = CalendarRules.shortTitle(event.title, 22) + " \u00B7 " + whenText,
+                        text = CalendarRules.shortTitle(event.title, 22, stringResource(R.string.l10n_calendar_event)) + " \u00B7 " + whenText,
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
@@ -363,7 +363,7 @@ private fun DateIslandBody(frame: IdleWidgetFrame) {
                     )
                 }
                 Text(
-                    text = "in " + WidgetIslandContent.durationText(at - frame.data.nowMs),
+                    text = stringResource(R.string.ui_in_relative, localizedDuration(at - frame.data.nowMs)),
                     color = SOFT_WHITE,
                     fontSize = 10.sp,
                     maxLines = 1,
@@ -404,7 +404,7 @@ private fun WeatherIslandBody(frame: IdleWidgetFrame) {
                     softWrap = false
                 )
                 Text(
-                    text = WidgetIslandContent.weatherName(snapshot.weatherCode, snapshot.isDay),
+                    text = stringResource(WidgetIslandContent.weatherNameRes(snapshot.weatherCode, snapshot.isDay)),
                     color = SOFT_WHITE,
                     fontSize = 11.sp,
                     maxLines = 2
@@ -428,7 +428,11 @@ private fun WeatherIslandBody(frame: IdleWidgetFrame) {
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = WeatherDisplay.hourLabel(hour.epochSec, extras.utcOffsetSec, is24),
+                                text = WeatherDisplay.hourLabel(
+                                    hour.epochSec, extras.utcOffsetSec, is24,
+                                    stringResource(R.string.l10n_am_short), stringResource(R.string.l10n_pm_short),
+                                    androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "zh"
+                                ),
                                 color = SOFT_WHITE,
                                 fontSize = 9.sp,
                                 maxLines = 1,
@@ -458,9 +462,15 @@ private fun WeatherIslandBody(frame: IdleWidgetFrame) {
 
 @Composable
 private fun WeatherStatCell(stat: WeatherStat, modifier: Modifier) {
+    // UV and AQI end in their level word ("3 Moderate", "42 Good"); the others stand alone.
+    val value = if (stat.suffixRes != 0) {
+        stringResource(R.string.weather_stat_value_with_level, stat.value, stringResource(stat.suffixRes))
+    } else {
+        stat.value
+    }
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(text = stat.label, color = SOFT_WHITE, fontSize = 9.sp, maxLines = 1, softWrap = false)
-        Text(text = stat.value, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+        Text(text = stringResource(stat.labelRes), color = SOFT_WHITE, fontSize = 9.sp, maxLines = 1, softWrap = false)
+        Text(text = value, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
     }
 }
 
@@ -480,7 +490,7 @@ private fun WindIslandBody(frame: IdleWidgetFrame) {
                 softWrap = false
             )
             Text(
-                text = listOfNotNull("Wind", direction).joinToString(" \u00B7 "),
+                text = listOfNotNull(stringResource(R.string.l10n_wind), direction).joinToString(" \u00B7 "),
                 color = SOFT_WHITE,
                 fontSize = 11.sp,
                 maxLines = 1
@@ -492,7 +502,7 @@ private fun WindIslandBody(frame: IdleWidgetFrame) {
 @Composable
 private fun BatteryIslandBody(frame: IdleWidgetFrame, metric: String) {
     val data = frame.data
-    val toFull = if (data.chargeTimeRemainingMs > 0L) WidgetIslandContent.durationText(data.chargeTimeRemainingMs) + " to full" else null
+    val toFull = if (data.chargeTimeRemainingMs > 0L) stringResource(R.string.l10n_until_full, localizedDuration(data.chargeTimeRemainingMs)) else null
     val power = if (metric == WidgetIslandContent.BATTERY_VOLT) {
         data.batteryVoltageMv.takeIf { it > 0 }?.let { WidgetIslandContent.voltsText(it) }
     } else {
@@ -503,7 +513,7 @@ private fun BatteryIslandBody(frame: IdleWidgetFrame, metric: String) {
     // Not charging: when the battery runs out ("till 9:45 PM", with the weekday when that is not today) instead of the time to full.
     val context = LocalContext.current
     val is24 = android.text.format.DateFormat.is24HourFormat(context)
-    val locale = Locale.getDefault()
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val timeFormat = remember(is24, locale) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm a", locale) }
     val weekdayName = remember(locale) { SimpleDateFormat("EEE", locale) }
     val emptyAt = data.batteryEmptyAtMs
@@ -543,7 +553,7 @@ private fun AlarmIslandBody(frame: IdleWidgetFrame) {
     val context = LocalContext.current
     val data = frame.data
     val is24 = android.text.format.DateFormat.is24HourFormat(context)
-    val locale = Locale.getDefault()
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val timeFormat = remember(is24, locale) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm a", locale) }
     val weekdayName = remember(locale) { SimpleDateFormat("EEE", locale) }
     val at = data.nextAlarmMs
@@ -560,7 +570,7 @@ private fun AlarmIslandBody(frame: IdleWidgetFrame) {
                 softWrap = false
             )
             Text(
-                text = "in " + WidgetIslandContent.durationText(at - data.nowMs),
+                text = stringResource(R.string.ui_in_relative, localizedDuration(at - data.nowMs)),
                 color = SOFT_WHITE,
                 fontSize = 11.sp,
                 maxLines = 1,
@@ -659,7 +669,7 @@ private fun NotificationsIslandBody(frame: IdleWidgetFrame) {
         }
         if (rows.moreApps > 0) {
             Text(
-                text = "+${rows.moreNotifications} more",
+                text = stringResource(R.string.more_notifications, rows.moreNotifications),
                 color = SOFT_WHITE,
                 fontSize = 10.sp,
                 maxLines = 1,
@@ -690,7 +700,7 @@ private fun ModesIslandBody(frame: IdleWidgetFrame) {
         ModeIcon(mode, size = 28.dp)
         Column {
             Text(text = mode.name, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(text = DndModes.detail(mode), color = SOFT_WHITE, fontSize = 10.sp, maxLines = 2)
+            Text(text = stringResource(DndModes.detailRes(mode)), color = SOFT_WHITE, fontSize = 10.sp, maxLines = 2)
         }
     }
 }
@@ -917,7 +927,7 @@ internal fun rememberIdleWidgetFrame(
     }
     if (!active) return null
     val kind = IdleWidgets.pick(visible, step) ?: return null
-    val country = remember { Locale.getDefault().country }
+    val country = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].country
     val context = LocalContext.current
     val glyphFont = remember(settings.idleGlyphFont) {
         if (settings.idleGlyphFont.isEmpty()) null else islandFontFamily(context, settings.idleGlyphFont)
@@ -1127,7 +1137,7 @@ private fun IdleWidgetSlotBody(kind: IdleWidgetKind, frame: IdleWidgetFrame, rig
     val data = frame.data
     when (kind) {
         IdleWidgetKind.Date -> {
-            val locale = Locale.getDefault()
+            val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
             val text = remember(data.nowMs, locale, right) {
                 SimpleDateFormat(if (right) IdleSlots.MONTH_PATTERN else IdleSlots.DAY_PATTERN, locale).format(Date(data.nowMs))
             }
@@ -1241,7 +1251,7 @@ private fun AlarmLeftSlot(frame: IdleWidgetFrame) {
 private fun WeatherSlotView(face: WeatherSlotFace, frame: IdleWidgetFrame, windKmh: Float) {
     when (face) {
         WeatherSlotFace.Empty -> Unit
-        is WeatherSlotFace.Text -> SlotText(face.text, frame)
+        is WeatherSlotFace.Text -> SlotText(if (face.res != 0) stringResource(face.res) else face.text.orEmpty(), frame)
         is WeatherSlotFace.Icon -> MorphingWeatherGlyph(face.look, face.isDay, windKmh, (15f * frame.glyphScale).dp, frame.weatherAnimate)
     }
 }
@@ -1564,7 +1574,7 @@ internal fun IdleWidgetValue(kind: IdleWidgetKind, frame: IdleWidgetFrame, compa
     val context = LocalContext.current
     val data = frame.data
     val is24 = android.text.format.DateFormat.is24HourFormat(context)
-    val locale = Locale.getDefault()
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val timeFormat = remember(is24, locale) { SimpleDateFormat(if (is24) "HH:mm" else "h:mm", locale) }
     val dateFormat = remember(locale) {
         SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEd"), locale)
@@ -1650,3 +1660,12 @@ private fun batteryIcon(percent: Int, charging: Boolean): Pair<ImageVector, Colo
     percent >= 90 -> Icons.Rounded.BatteryFull to SOFT_WHITE
     else -> Icons.Rounded.Battery5Bar to SOFT_WHITE
 }
+
+@Composable
+private fun localizedDuration(ms: Long): String = WidgetIslandContent.durationText(
+    ms,
+    stringResource(R.string.l10n_unit_day),
+    stringResource(R.string.l10n_unit_hour),
+    stringResource(R.string.l10n_unit_minute),
+    stringResource(R.string.l10n_under_minute)
+)

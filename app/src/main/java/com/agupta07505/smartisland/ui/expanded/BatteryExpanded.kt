@@ -7,6 +7,8 @@
 
 package com.agupta07505.smartisland.ui.expanded
 
+import com.agupta07505.smartisland.R
+
 import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -86,17 +88,17 @@ fun BatteryExpanded(
     }
     val barShape = RoundedCornerShape(6.dp)
 
-    val timeText = remember(pct, visual) {
+    val timeText = remember(pct, visual, androidx.compose.ui.platform.LocalConfiguration.current) {
         if (visual == BatteryVisual.PluggedIn) {
-            "Charger connected"
+            context.getString(R.string.l10n_charger_connected)
         } else if (visual == BatteryVisual.PluggedOut) {
-            "Running on battery"
+            context.getString(R.string.l10n_running_on_battery)
         } else if (visual == BatteryVisual.Full) {
-            "Battery full"
+            context.getString(R.string.l10n_battery_full)
         } else if (visual == BatteryVisual.Saver) {
-            "Power Saver active"
+            context.getString(R.string.expanded_power_saver_active)
         } else if (visual == BatteryVisual.Low) {
-            "Connect charger"
+            context.getString(R.string.expanded_connect_charger)
         } else {
             val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as? android.os.BatteryManager
             val remainingMs = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
@@ -110,12 +112,12 @@ fun BatteryExpanded(
                 val totalMins = remainingMs / 60000L
                 val h = totalMins / 60L
                 val m = totalMins % 60L
-                if (h > 0) "${h} h ${m} m until full" else "${m} m until full"
+                if (h > 0) context.getString(R.string.l10n_charge_hours, h, m) else context.getString(R.string.l10n_charge_minutes, m)
             } else {
                 val totalMins = ((100f - pct) * 1.5f).toInt()
                 val h = totalMins / 60
                 val m = totalMins % 60
-                if (h > 0) "${h} h ${m} m until full" else "${m} m until full"
+                if (h > 0) context.getString(R.string.l10n_charge_hours, h, m) else context.getString(R.string.l10n_charge_minutes, m)
             }
         }
     }
@@ -147,11 +149,11 @@ fun BatteryExpanded(
             Column {
                 Text(
                     text = notification.title.takeIf { it.isNotBlank() } ?: when (visual) {
-                        BatteryVisual.Saver -> "Battery Saver ON"
-                        BatteryVisual.Low -> "Low Battery"
-                        BatteryVisual.PluggedIn -> "Plugged in"
-                        BatteryVisual.PluggedOut -> "Unplugged"
-                        BatteryVisual.Full -> "Fully Charged"
+                        BatteryVisual.Saver -> context.getString(R.string.expanded_battery_saver)
+                        BatteryVisual.Low -> context.getString(R.string.expanded_battery_low)
+                        BatteryVisual.PluggedIn -> context.getString(R.string.ev_battery_plugged_in_short)
+                        BatteryVisual.PluggedOut -> context.getString(R.string.ev_battery_plugged_out_short)
+                        BatteryVisual.Full -> context.getString(R.string.l10n_fully_charged)
                     },
                     color = LocalIslandPalette.current.text,
                     fontWeight = FontWeight.SemiBold,

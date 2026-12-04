@@ -75,7 +75,7 @@ fun DiagnosticsSection(
             val result = AppLogRecorder.exportLogsToUri(context, uri, settings)
             Toast.makeText(
                 context,
-                if (result.isSuccess) "Log exported" else "Export failed: ${result.exceptionOrNull()?.localizedMessage ?: "IO error"}",
+                if (result.isSuccess) context.getString(R.string.l10n_log_exported) else context.getString(R.string.l10n_export_failed_1_s, result.exceptionOrNull()?.localizedMessage ?: context.getString(R.string.l10n_io_error)),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -98,13 +98,12 @@ fun DiagnosticsSection(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Record diagnostic log",
+                            text = stringResource(R.string.ui_record_diagnostic_log),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Turn this on, then reproduce the missed WhatsApp or VoIP call. " +
-                                "The log keeps going after the app is restarted or killed.",
+                            text = stringResource(R.string.ui_record_log_desc),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -119,7 +118,12 @@ fun DiagnosticsSection(
                     )
                 }
                 Text(
-                    text = "${if (settings.recordLogs) "Recording" else "Not recording"} • $entryCount entries",
+                    text = stringResource(
+                        R.string.diag_recording_entries,
+                        if (settings.recordLogs) stringResource(R.string.diag_recording) else stringResource(R.string.diag_not_recording),
+                        entryCount,
+                        stringResource(R.string.diag_entries_unit)
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -135,14 +139,12 @@ fun DiagnosticsSection(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Export or clear",
+                    text = stringResource(R.string.ui_export_or_clear),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "The report holds device details, permission status, your settings, the recorded " +
-                        "events and the app's logcat. It can contain notification titles from the apps being " +
-                        "logged, so check it before sharing.",
+                    text = stringResource(R.string.ui_export_report_desc),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

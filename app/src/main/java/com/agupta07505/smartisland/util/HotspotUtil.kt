@@ -7,6 +7,8 @@
 
 package com.agupta07505.smartisland.util
 
+import com.agupta07505.smartisland.R
+
 import android.app.ActivityOptions
 import android.app.PendingIntent
 import android.content.ComponentName
@@ -47,6 +49,12 @@ object HotspotUtil {
         val fullText = "${title.orEmpty()} ${text.orEmpty()}"
         val lower = fullText.lowercase()
 
+        // 中文通知没有英文单词边界；只提取设备数量，不依赖界面的翻译结果。
+        Regex("""(\d+)\s*[台个部]?\s*(?:设备|裝置|装置|客户端)""")
+            .find(fullText)?.groupValues?.get(1)?.toIntOrNull()?.let { return it }
+        Regex("""(?:设备|裝置|装置|客户端)(?:数|数量)?\s*[:：=]?\s*(\d+)""")
+            .find(fullText)?.groupValues?.get(1)?.toIntOrNull()?.let { return it }
+
         if (lower.contains("no device") || lower.contains("0 device") || lower.contains("no connected") || lower.contains("0 connected")) {
             return 0
         }
@@ -64,6 +72,22 @@ object HotspotUtil {
         pattern3.find(fullText)?.groupValues?.get(1)?.toIntOrNull()?.let { return it }
 
         return 0
+    }
+
+    /** 设备数量有独立展示位置；只清理数量短语，保留真实说明。 */
+    fun cleanSubtitle(text: String): String {
+        val patterns = listOf(
+            """(?:已连接\s*)?\d+\s*[台个部]?\s*(?:设备|裝置|装置|客户端)(?:\s*已?连接)?""",
+            """(?:连接\s*)?(?:设备|裝置|装置|客户端)(?:数|数量)?\s*[:：=]\s*\d+""",
+            """(?:没有|无|沒有|無)(?:已?连接的?)?\s*(?:设备|裝置|装置|客户端)(?:\s*连接)?""",
+            """\b(?:no|\d+)\s+(?:connected\s+)?(?:devices?|clients?)(?:\s+connected)?\b""",
+            """\b(?:connected\s+)?(?:devices?|clients?)\s*[:=]\s*\d+\b""",
+            """\b\d+\s+connected\b"""
+        )
+        val cleaned = patterns.fold(text) { value, pattern ->
+            value.replace(Regex(pattern, RegexOption.IGNORE_CASE), "")
+        }.trim(' ', '•', '·', '.', '-', ',', '，', '。', ';', '；')
+        return if (cleaned != text && cleaned.equals("Active", ignoreCase = true)) "" else cleaned
     }
 
     fun openHotspotSettings(context: Context, contentIntent: PendingIntent? = null, floating: Boolean = false) {
@@ -113,6 +137,6 @@ object HotspotUtil {
             if (launched) return
         }
 
-        Toast.makeText(context, "Opening Hotspot settings...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.l10n_opening_hotspot_settings), Toast.LENGTH_SHORT).show()
     }
 }

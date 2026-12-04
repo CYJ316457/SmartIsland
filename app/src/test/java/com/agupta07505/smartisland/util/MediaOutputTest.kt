@@ -15,7 +15,7 @@ class MediaOutputTest {
     private val speaker = OutputCandidate(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, "Pixel 8")
     private val buds = OutputCandidate(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "  Galaxy Buds  ")
 
-    private fun label(o: MediaOutput) = MediaOutputRules.label(o, "This phone", "Cast", "Wired", "Wired headphone")
+    private fun label(o: MediaOutput) = MediaOutputRules.label(o, "This phone", "Cast", "Wired", "Wired headphone", "Bluetooth")
 
     @Test
     fun nothingConnectedOrUnknownDevicesShowThePhone() {

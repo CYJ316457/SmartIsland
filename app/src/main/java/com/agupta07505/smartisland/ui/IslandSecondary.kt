@@ -44,6 +44,8 @@ import com.agupta07505.smartisland.model.nextSameAppIndex
 import com.agupta07505.smartisland.model.secondaryCardIndex
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 /**
  * Secondary / tertiary cutout state for [IslandOverlayView] (see [IslandLayout]).
@@ -373,7 +375,7 @@ internal fun SecondaryBubbleContent(
             ) {
                 Icon(
                     Icons.Rounded.FlashlightOn,
-                    contentDescription = "Flashlight",
+                    contentDescription = stringResource(R.string.expanded_flashlight_title),
                     tint = Color(0xFFFACC15),
                     modifier = Modifier.size(12.dp)
                 )

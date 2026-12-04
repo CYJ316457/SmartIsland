@@ -163,7 +163,13 @@ object NavigationParser {
     private val SEGMENT_SPLIT = Regex("\\s*[\u2022\u00B7|]\\s*")
 
     /** Splits a navigation notification into the rows of the expanded card. */
-    fun cardText(title: String, text: String): NavigationCardText {
+    fun cardText(
+        title: String,
+        text: String,
+        fallbackDistance: String = "In 200 m",
+        navigationLabel: String = "Navigation",
+        formatDistance: (String) -> String = { "In $it" }
+    ): NavigationCardText {
         val segments = text.split(SEGMENT_SPLIT).map { it.trim() }.filter { it.isNotEmpty() }
         val (statSegments, detailSegments) = segments.partition { NavigationLocale.TRIP_STAT.containsMatchIn(it) || NavigationLocale.TRIP_DISTANCE.matches(it) }
         val eta = statSegments.joinToString(" \u2022 ")
@@ -173,8 +179,8 @@ object NavigationParser {
         val distMatch = NavigationLocale.ANY_DISTANCE.find(distanceSource)
         // "In 300 m" for Latin-script text; other scripts show the distance as the app wrote it ("через 300 м" stays unprefixed).
         val distance = when {
-            distMatch == null -> "In 200 m"
-            distMatch.value.all { it.code < 128 } -> "In ${distMatch.value}"
+            distMatch == null -> fallbackDistance
+            distMatch.value.all { it.code < 128 } -> formatDistance(distMatch.value)
             else -> distMatch.value
         }
 
@@ -183,7 +189,7 @@ object NavigationParser {
         val instruction = when {
             stripped.isNotEmpty() -> stripped
             trimmedTitle.isNotEmpty() -> trimmedTitle
-            else -> "Navigation"
+            else -> navigationLabel
         }
         return NavigationCardText(distance, instruction, detail, eta)
     }

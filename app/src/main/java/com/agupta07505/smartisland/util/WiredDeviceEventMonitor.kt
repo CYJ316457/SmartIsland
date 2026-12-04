@@ -30,6 +30,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.agupta07505.smartisland.R
 
 /**
  * Posts a brief island card when a USB device (an OTG drive, keyboard, accessory, ...) or a pair of wired headphones
@@ -52,6 +53,21 @@ class WiredDeviceEventMonitor(
 
     private var hostConnected = false
     private var headphonesJob: Job? = null
+    private var usbTitleRes = 0
+    private var headphonesTitleRes = 0
+
+    /** 保留真实设备名，仅更新生成的标签，不恢复已移除的卡片。 */
+    fun refreshLabels() {
+        for ((key, appRes, titleRes) in listOf(
+            Triple(KEY_USB, R.string.ui_app_usb, usbTitleRes),
+            Triple(KEY_HEADPHONES, R.string.ui_app_headphone, headphonesTitleRes)
+        )) repository.updateNotification(key) { card ->
+            card.copy(appName = context.getString(appRes),
+                title = if (titleRes == 0) card.title else context.getString(titleRes),
+                text = context.getString(if (card.category?.endsWith("_disconnected") == true)
+                    R.string.ui_disconnected else R.string.expanded_bluetooth_connected))
+        }
+    }
 
     fun start() {
         if (usbReceiver != null) return
@@ -125,10 +141,11 @@ class WiredDeviceEventMonitor(
         if (isStartupReplay()) return
         val event = if (connected) IslandEvent.USB_CONNECTED else IslandEvent.USB_DISCONNECTED
         if (!settingsProvider().isEventEnabled(event.id)) return
+        usbTitleRes = R.string.ui_computer
         post(
             key = KEY_USB,
-            appName = "USB",
-            title = "Computer",
+            appName = context.getString(R.string.ui_app_usb),
+            title = context.getString(R.string.ui_computer),
             plugged = connected,
             category = if (connected) "usb_connected" else "usb_disconnected",
             event = event,
@@ -159,10 +176,12 @@ class WiredDeviceEventMonitor(
         if (isStartupReplay()) return
         val event = if (attached) IslandEvent.USB_CONNECTED else IslandEvent.USB_DISCONNECTED
         if (!settingsProvider().isEventEnabled(event.id)) return
-        val name = runCatching { device?.productName }.getOrNull()?.takeIf { it.isNotBlank() } ?: "USB device"
+        val actualName = runCatching { device?.productName }.getOrNull()?.takeIf { it.isNotBlank() }
+        usbTitleRes = if (actualName == null) R.string.demo_usb_device else 0
+        val name = actualName ?: context.getString(R.string.demo_usb_device)
         post(
             key = KEY_USB,
-            appName = "USB",
+            appName = context.getString(R.string.ui_app_usb),
             title = name,
             plugged = attached,
             category = if (attached) "usb_connected" else "usb_disconnected",
@@ -180,10 +199,12 @@ class WiredDeviceEventMonitor(
         if (isStartupReplay()) return
         val event = if (plugged) IslandEvent.HEADPHONES_CONNECTED else IslandEvent.HEADPHONES_DISCONNECTED
         if (!settingsProvider().isEventEnabled(event.id)) return
-        val name = device.productName?.toString()?.takeIf { it.isNotBlank() && !isGenericName(it) } ?: "Wired Headphone"
+        val actualName = device.productName?.toString()?.takeIf { it.isNotBlank() && !isGenericName(it) }
+        headphonesTitleRes = if (actualName == null) R.string.demo_wired_headphone else 0
+        val name = actualName ?: context.getString(R.string.demo_wired_headphone)
         post(
             key = KEY_HEADPHONES,
-            appName = "Headphone",
+            appName = context.getString(R.string.ui_app_headphone),
             title = name,
             plugged = plugged,
             category = if (plugged) "headphones_connected" else "headphones_disconnected",
@@ -213,7 +234,7 @@ class WiredDeviceEventMonitor(
                     packageName = "com.android.systemui",
                     appName = appName,
                     title = title,
-                    text = if (plugged) "Connected" else "Disconnected",
+                    text = if (plugged) context.getString(R.string.expanded_bluetooth_connected) else context.getString(R.string.ui_disconnected),
                     category = category,
                     mode = IslandMode.Bluetooth,
                     timeMillis = System.currentTimeMillis()

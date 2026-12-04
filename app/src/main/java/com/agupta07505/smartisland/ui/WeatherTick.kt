@@ -30,9 +30,11 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.HourChime
 import com.agupta07505.smartisland.model.IdleSlots
@@ -85,7 +87,7 @@ internal fun WeatherTickLayer(
         IdleSchedule.allows(schedulePrefs, scheduleContext, IdleWidgetKind.Weather)
     val enabled = settings.idleWidgetsEnabled && weatherOn && (canHold || settings.width > IDLE_WIDGET_COMPACT_MAX_DP)
     val screenOn = rememberScreenInteractive()
-    val country = remember { Locale.getDefault().country }
+    val country = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].country
     val fahrenheit = IdleWidgets.useFahrenheit(settings.idleWidgetTempUnit, country)
     val networkOk = settings.allowNetworkChecks
     val weatherPrefs = remember(
@@ -203,15 +205,20 @@ private fun TickFaceView(face: WeatherSlotFace, family: androidx.compose.ui.text
         WeatherSlotFace.Empty -> Unit
         is WeatherSlotFace.Icon ->
             Icon(weatherIcon(face.look, face.isDay).first, null, tint = Color.White, modifier = Modifier.size((15f * scale).dp))
-        is WeatherSlotFace.Text -> TickText(face.text, family, scale)
+        is WeatherSlotFace.Text -> TickText(face.res, face.text, family, scale)
     }
+}
+
+@Composable
+private fun TickText(res: Int, literal: String?, family: androidx.compose.ui.text.font.FontFamily?, scale: Float) {
+    val text = if (res != 0) stringResource(res) else literal.orEmpty()
+    Text(text = text, color = Color.White, fontSize = (11f * scale).sp, fontFamily = family, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
 }
 
 @Composable
 private fun TickText(text: String, family: androidx.compose.ui.text.font.FontFamily?, scale: Float) {
     Text(text = text, color = Color.White, fontSize = (11f * scale).sp, fontFamily = family, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
 }
-
 @Composable
 private fun TickSlot(
     modifier: Modifier,

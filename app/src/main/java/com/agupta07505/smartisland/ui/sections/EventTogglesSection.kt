@@ -261,17 +261,17 @@ fun EventTogglesSection(
                         val needsLocation = event == IslandEvent.WIFI && !locationGranted
                         val needsLocationSwitch = event == IslandEvent.WIFI && locationGranted && !locationOn
                         val note = when {
-                            needsLocation -> "Wi-Fi: grant location permission to show the network name"
-                            needsLocationSwitch -> "Wi-Fi: turn on location services to show the network name"
-                            event == IslandEvent.VPN && !settings.allowNetworkChecks -> "VPN: location needs network checks turned on"
+                            needsLocation -> stringResource(R.string.l10n_wi_fi_grant_location_permission_to_show_the_network_name)
+                            needsLocationSwitch -> stringResource(R.string.l10n_wi_fi_turn_on_location_services_to_show_the_network_name)
+                            event == IslandEvent.VPN && !settings.allowNetworkChecks -> stringResource(R.string.l10n_vpn_location_needs_network_checks_turned_on)
                             else -> null
                         }
                         if (note != null) {
                             EventNote(
                                 text = note,
                                 actionLabel = when {
-                                    needsLocation -> "Grant"
-                                    needsLocationSwitch -> "Turn on"
+                                    needsLocation -> stringResource(R.string.btn_grant)
+                                    needsLocationSwitch -> stringResource(R.string.l10n_turn_on)
                                     else -> null
                                 },
                                 onAction = {
@@ -365,7 +365,7 @@ private fun EventTile(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
-                    contentDescription = "$title settings",
+                    contentDescription = stringResource(R.string.access_event_settings, title),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (checked) 0.85f else 0.55f),
                     modifier = Modifier.size(16.dp)
                 )

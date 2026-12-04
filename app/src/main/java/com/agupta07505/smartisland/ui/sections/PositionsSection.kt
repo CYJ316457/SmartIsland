@@ -7,6 +7,8 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import com.agupta07505.smartisland.ui.search.searchAnchor
+
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -199,9 +201,9 @@ fun PositionsSection(
         }
 
         CollapsibleCard(
-            title = "Quick presets",
+            title = stringResource(R.string.ui_quick_presets),
             stateKey = "pos_presets_${if (settings.enableNotchMode) "notch" else "pill"}",
-            summary = "One-tap layouts for common camera cutouts",
+            summary = stringResource(R.string.ui_quick_presets_desc),
             initiallyExpanded = false,
             framed = false
         ) {
@@ -402,18 +404,20 @@ fun PositionsSection(
         }
 
         CollapsibleCard(
-            title = "Exempt apps",
+            title = stringResource(R.string.ui_exempt_apps),
             stateKey = "pos_exempt_apps",
-            summary = "Apps that switch the island totally off in portrait",
+            modifier = Modifier.searchAnchor("layout.exempt_portrait"),
+            searchKeyPrefix = "layout.exempt_portrait",
+            summary = stringResource(R.string.ui_exempt_apps_portrait_desc),
             initiallyExpanded = false
         ) {
             ExemptAppsCard(settings = settings, repository = repository, landscape = false)
         }
 
         CollapsibleCard(
-            title = "Size and position",
+            title = stringResource(R.string.ui_size_and_position),
             stateKey = "pos_tuning_${if (settings.enableNotchMode) "notch" else "pill"}",
-            summary = "Width, height, offsets and corner radius",
+            summary = stringResource(R.string.ui_size_and_position_desc),
             initiallyExpanded = false,
             framed = false
         ) {
@@ -527,7 +531,7 @@ fun PositionsSection(
                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                         ) {
                             Text(
-                                text = "0 dp",
+                                text = stringResource(R.string.ui_zero_dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -641,9 +645,9 @@ fun PositionsSection(
         }
 
         CollapsibleCard(
-            title = "Shadow",
+            title = stringResource(R.string.ui_shadow),
             stateKey = "pos_look_${if (settings.enableNotchMode) "notch" else "pill"}",
-            summary = "Drop shadow under the island (opacity and colour are in Colors)",
+            summary = stringResource(R.string.ui_shadow_desc),
             initiallyExpanded = false,
             framed = false
         ) {
@@ -807,7 +811,7 @@ internal fun PresetChipItem(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = "Active",
+                    contentDescription = stringResource(R.string.ui_active),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp)
                 )

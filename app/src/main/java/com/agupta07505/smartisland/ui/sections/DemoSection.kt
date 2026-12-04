@@ -81,17 +81,16 @@ fun DemoSection(
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Sample cards",
+                    text = stringResource(R.string.demo_sample_cards),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = when {
-                        notificationRepository == null -> "The island is not ready yet. Open the app again."
-                        !settings.enabled -> "The island is off. Turn it on from the Home tab, then tap a button to see that card."
-                        else -> "Tap Show to put a sample card on the island. Short events leave by themselves; " +
-                            "the others stay until you clear them. Events switched off on the Home tab stay hidden."
+                        notificationRepository == null -> stringResource(R.string.demo_not_ready)
+                        !settings.enabled -> stringResource(R.string.demo_island_off)
+                        else -> stringResource(R.string.demo_tap_show_hint)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -102,7 +101,7 @@ fun DemoSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Open the card expanded",
+                        text = stringResource(R.string.demo_open_expanded),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -117,7 +116,10 @@ fun DemoSection(
                 ) {
                     Icon(Icons.Rounded.ClearAll, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (showingKeys.isEmpty()) "No demo cards showing" else "Clear all demo cards (${showingKeys.size})")
+                    Text(
+                        if (showingKeys.isEmpty()) stringResource(R.string.demo_no_cards_showing)
+                        else stringResource(R.string.demo_clear_all_with_count, showingKeys.size)
+                    )
                 }
             }
         }
@@ -128,7 +130,8 @@ fun DemoSection(
             CollapsibleCard(
                 title = group,
                 stateKey = "demo_group_$group",
-                summary = if (showingCount > 0) "$showingCount showing" else "${events.size} samples",
+                summary = if (showingCount > 0) stringResource(R.string.demo_showing_count, showingCount)
+                else stringResource(R.string.demo_samples_count, events.size),
                 icon = iconFor(events.first()),
                 initiallyExpanded = false
             ) {
@@ -162,8 +165,8 @@ fun DemoSection(
                     if (event == IslandEvent.FACE_UNLOCK) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                         DemoRow(
-                            title = "Face ID expanded (face accepted)",
-                            subtitle = if (off) "Switched off on the Home tab" else null,
+                            title = stringResource(R.string.demo_faceid_accepted),
+                            subtitle = if (off) stringResource(R.string.demo_switched_off) else null,
                             event = event,
                             showing = faceIdState.active,
                             enabled = true,
@@ -174,8 +177,8 @@ fun DemoSection(
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                         DemoRow(
-                            title = "Face ID mix (face accepted)",
-                            subtitle = if (off) "Switched off on the Home tab" else null,
+                            title = stringResource(R.string.demo_faceid_mix),
+                            subtitle = if (off) stringResource(R.string.demo_switched_off) else null,
                             event = event,
                             showing = faceIdState.active,
                             enabled = true,
@@ -186,8 +189,8 @@ fun DemoSection(
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                         DemoRow(
-                            title = "Face ID cutout mode (no face found)",
-                            subtitle = if (off) "Switched off on the Home tab" else null,
+                            title = stringResource(R.string.demo_faceid_cutout),
+                            subtitle = if (off) stringResource(R.string.demo_switched_off) else null,
                             event = event,
                             showing = faceIdState.active,
                             enabled = true,
@@ -198,8 +201,8 @@ fun DemoSection(
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                         DemoRow(
-                            title = "Face ID cutout mode (face accepted)",
-                            subtitle = if (off) "Switched off on the Home tab" else null,
+                            title = stringResource(R.string.demo_faceid_cutout_accepted),
+                            subtitle = if (off) stringResource(R.string.demo_switched_off) else null,
                             event = event,
                             showing = faceIdState.active,
                             enabled = true,
@@ -273,7 +276,7 @@ private fun DemoRow(
         }
         if (showing) {
             IconButton(onClick = onClear, enabled = enabled) {
-                Icon(Icons.Rounded.Close, contentDescription = "Clear $title")
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.demo_clear_title, title))
             }
         } else {
             FilledTonalButton(onClick = onShow, enabled = enabled) {

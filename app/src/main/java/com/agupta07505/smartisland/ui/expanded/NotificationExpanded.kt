@@ -80,6 +80,8 @@ import com.agupta07505.smartisland.util.formatNotificationTime
 import com.agupta07505.smartisland.util.lastReaderLine
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 
 // Tallest the title + message block grows once expanded; anything longer scrolls inside it.
 private val EXPANDED_TEXT_MAX_HEIGHT = 150.dp
@@ -128,7 +130,7 @@ fun NotificationExpanded(
     val textScrollState = rememberScrollState()
     // The reader's scrolling is reported so a finger that only stops a fling is not taken for a tap (island gestures).
     if (!frozen) ReportReaderScroll(textScrollState)
-    val shortText = notification?.text?.takeIf { it.isNotBlank() } ?: "New activity"
+    val shortText = notification?.text?.takeIf { it.isNotBlank() } ?: context.getString(R.string.l10n_new_activity)
     val fullText = expandableNotificationText(shortText, notification?.bigText.orEmpty())
     val mediaList = notification?.media.orEmpty()
     val hasMedia = mediaList.isNotEmpty()
@@ -273,7 +275,7 @@ fun NotificationExpanded(
                     )
             ) {
                 Text(
-                    text = notification?.title?.takeIf { it.isNotBlank() } ?: notification?.appName ?: "Notification",
+                    text = notification?.title?.takeIf { it.isNotBlank() } ?: notification?.appName ?: context.getString(R.string.mode_notification),
                     color = LocalIslandPalette.current.text,
                     maxLines = if (textExpanded) Int.MAX_VALUE else 1,
                     overflow = TextOverflow.Ellipsis,
@@ -396,7 +398,7 @@ fun NotificationExpanded(
                             }
                         }
                     } else {
-                        Toast.makeText(context, "Reply sent: $replyText", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.l10n_reply_sent_1_s, replyText), Toast.LENGTH_SHORT).show()
                     }
                     val repo = SmartIslandRepositories.notificationRepository(context)
                     replyDrafts.clear(notification.key)
@@ -407,7 +409,7 @@ fun NotificationExpanded(
                         // The island stays open on the same card: the typed message is added to it, and the app's
                         // own re-post of that key (or its removal) no longer closes or reopens anything.
                         repo.sendCommand(com.agupta07505.smartisland.data.SmartIslandCommand.ReplySent(notification.key))
-                        repo.updateNotification(notification.key) { it.withSentReply(sentText) }
+                        repo.updateNotification(notification.key) { it.withSentReply(sentText, context.getString(R.string.l10n_sent_reply, "")) }
                         replyText = ""
                     } else {
                         // Nothing was really sent (no reply action).
@@ -455,7 +457,7 @@ fun NotificationExpanded(
                         decorationBox = { innerTextField ->
                             if (replyText.isEmpty()) {
                                 Text(
-                                    text = "Reply to ${notification.title.ifBlank { notification.appName }}...",
+                                    text = stringResource(R.string.reply_to_hint, notification.title.ifBlank { notification.appName }),
                                     color = LocalIslandPalette.current.placeholder,
                                     fontSize = 12.sp
                                 )
@@ -482,7 +484,7 @@ fun NotificationExpanded(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.Send,
-                        contentDescription = "Send Reply",
+                        contentDescription = stringResource(R.string.ui_send_reply),
                         tint = if (replyText.isNotBlank()) Color.White else LocalIslandPalette.current.textTertiary,
                         modifier = Modifier.size(16.dp)
                     )
@@ -502,7 +504,7 @@ fun NotificationExpanded(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Cancel",
+                        contentDescription = stringResource(R.string.btn_cancel),
                         tint = LocalIslandPalette.current.textTertiary,
                         modifier = Modifier.size(16.dp)
                     )
@@ -534,7 +536,7 @@ fun NotificationExpanded(
                                             if (action.pendingIntent != null) {
                                                 triggerAction(context, notification.packageName, action.pendingIntent, action.title, notification.contentIntent)
                                             } else {
-                                                Toast.makeText(context, "Clicked: ${action.title}", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, context.getString(R.string.l10n_clicked_1_s, action.title), Toast.LENGTH_SHORT).show()
                                             }
                                             val repo = SmartIslandRepositories.notificationRepository(context)
                                             repo.removeNotification(notification.key)
@@ -576,7 +578,7 @@ fun NotificationExpanded(
                     ) {
                         Icon(
                             imageVector = if (textExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-                            contentDescription = if (textExpanded) "Show less" else "Show more",
+                            contentDescription = if (textExpanded) context.getString(R.string.l10n_show_less) else context.getString(R.string.l10n_show_more),
                             tint = LocalIslandPalette.current.text,
                             modifier = Modifier.size(16.dp)
                         )
@@ -647,7 +649,7 @@ internal fun ExpandedMediaViewer(
         ) {
             Icon(
                 imageVector = Icons.Rounded.KeyboardArrowUp,
-                contentDescription = "Close picture",
+                contentDescription = stringResource(R.string.ui_close_picture),
                 tint = Color.White,
                 modifier = Modifier.size(22.dp)
             )

@@ -189,7 +189,7 @@ object GitHubApiService {
                 val commitObj = obj.optJSONObject("commit")
                 val message = commitObj?.optString("message", "").orEmpty().lines().firstOrNull().orEmpty()
                 val authorObj = commitObj?.optJSONObject("author")
-                val authorName = authorObj?.optString("name", "Contributor").orEmpty()
+                val authorName = authorObj?.optString("name", "").orEmpty()
                 val date = authorObj?.optString("date", "").orEmpty()
                 val htmlUrl = obj.optString("html_url", "https://github.com/$REPO_OWNER/$REPO_NAME/commit/$fullSha")
 

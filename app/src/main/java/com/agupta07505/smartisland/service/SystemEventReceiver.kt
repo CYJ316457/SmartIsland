@@ -23,6 +23,7 @@ import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.util.NotificationCooldownManager
 import com.agupta07505.smartisland.util.runCatchingLogged
+import com.agupta07505.smartisland.R
 
 class SystemEventReceiver(
     private val notificationRepository: INotificationRepository,
@@ -41,6 +42,34 @@ class SystemEventReceiver(
     private var activeBluetoothAddress: String? = null
     private var lastBluetoothAddress: String? = null
     private var lastBluetoothConnectedTime: Long = 0L
+    private var bluetoothUsesDefaultName = false
+    private var bluetoothBatteryLevel = -1
+
+    /** 只更新当前卡片的自有文本，不重发事件、不修改时间或展开状态。 */
+    fun refreshLabels(context: Context) {
+        notificationRepository.updateNotification("system_battery") { card ->
+            val titleRes = when (card.category) {
+                "battery_plugged_out" -> R.string.ev_battery_plugged_out_short
+                "battery_plugged_in" -> R.string.ev_battery_plugged_in_short
+                "battery_full" -> R.string.demo_fully_charged
+                "battery_low" -> R.string.expanded_battery_low
+                "battery_saver" -> R.string.expanded_battery_saver
+                else -> 0
+            }
+            if (titleRes == 0) card else card.copy(
+                appName = context.getString(R.string.ui_app_system), title = context.getString(titleRes)
+            )
+        }
+        notificationRepository.updateNotification("system_bluetooth") { card ->
+            card.copy(
+                appName = context.getString(R.string.ui_app_bluetooth),
+                title = if (bluetoothUsesDefaultName) context.getString(R.string.color_bluetooth_device) else card.title,
+                text = if (bluetoothBatteryLevel in 0..100)
+                    context.getString(R.string.bluetooth_connected_battery, bluetoothBatteryLevel)
+                else context.getString(R.string.bluetooth_connected)
+            )
+        }
+    }
 
     private fun mayExpand(event: IslandEvent, wantsExpand: Boolean): Boolean =
         wantsExpand && !NotificationCooldownManager.shouldThrottleSystemEvent(event.id, settingsProvider())
@@ -74,11 +103,12 @@ class SystemEventReceiver(
                         @Suppress("DEPRECATION")
                         intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
                     }
-                    val deviceName = try {
-                        device?.name?.takeIf { it.isNotBlank() } ?: "Bluetooth Device"
+                    val actualName = try {
+                        device?.name?.takeIf { it.isNotBlank() }
                     } catch (e: SecurityException) {
-                        "Bluetooth Device"
+                        null
                     }
+                    val deviceName = actualName ?: context.getString(R.string.color_bluetooth_device)
 
                     // Smartwatches, trackers and peripherals must not hijack the island with connection alerts.
                     if (isIgnoredBluetoothDevice(device, deviceName)) {
@@ -96,6 +126,7 @@ class SystemEventReceiver(
                     val autoExpand = !isRecentReconnection
 
                     activeBluetoothAddress = address
+                    bluetoothUsesDefaultName = actualName == null
                     lastBluetoothAddress = address
                     lastBluetoothConnectedTime = now
 
@@ -107,15 +138,16 @@ class SystemEventReceiver(
                         }.getOrDefault(-1)
                     }
                     val statusText = if (batteryLevel in 0..100) {
-                        "Connected • $batteryLevel%"
+                        context.getString(R.string.bluetooth_connected_battery, batteryLevel)
                     } else {
-                        "Connected"
+                        context.getString(R.string.bluetooth_connected)
                     }
+                    bluetoothBatteryLevel = batteryLevel
                     notificationRepository.postNotification(
                         IslandNotification(
                             key = "system_bluetooth",
                             packageName = "com.android.bluetooth",
-                            appName = "Bluetooth",
+                            appName = context.getString(R.string.ui_app_bluetooth),
                             title = deviceName,
                             text = statusText,
                             mode = IslandMode.Bluetooth,
@@ -129,11 +161,12 @@ class SystemEventReceiver(
                 "android.bluetooth.device.action.BATTERY_LEVEL_CHANGED" -> {
                     val batteryLevel = intent.getIntExtra("android.bluetooth.device.extra.BATTERY_LEVEL", -1)
                     if (batteryLevel in 0..100) {
+                        bluetoothBatteryLevel = batteryLevel
                         val existing = notificationRepository.notifications.value.find { it.key == "system_bluetooth" }
                         if (existing != null) {
                             notificationRepository.postNotification(
                                 existing.copy(
-                                    text = "Connected • $batteryLevel%",
+                                    text = context.getString(R.string.bluetooth_connected_battery, batteryLevel),
                                     progress = batteryLevel,
                                     progressMax = 100
                                 ),
@@ -244,8 +277,8 @@ class SystemEventReceiver(
             IslandNotification(
                 key = "system_battery",
                 packageName = "com.android.systemui",
-                appName = "System",
-                title = "Unplugged",
+                appName = context.getString(R.string.ui_app_system),
+                title = context.getString(R.string.ev_battery_plugged_out_short),
                 text = "$pct%",
                 category = "battery_plugged_out",
                 mode = IslandMode.Battery,
@@ -282,7 +315,7 @@ class SystemEventReceiver(
         }
 
         if (isPowerSave) {
-            val title = "Battery Saver ON"
+            val title = context.getString(R.string.expanded_battery_saver)
             // A short warning: announced once per state, not again for every percent that follows.
             if (!autoExpand && title == lastBatteryTitle) return
             lastBatteryPct = batteryPct
@@ -293,7 +326,7 @@ class SystemEventReceiver(
                 IslandNotification(
                     key = "system_battery",
                     packageName = "com.android.systemui",
-                    appName = "System",
+                    appName = context.getString(R.string.ui_app_system),
                     title = title,
                     text = "$batteryPct%",
                     category = "battery_saver",
@@ -303,7 +336,7 @@ class SystemEventReceiver(
                 autoExpand = mayExpand(IslandEvent.BATTERY_SAVER, autoExpand)
             )
         } else if (isLowBattery) {
-            val title = "Low Battery"
+            val title = context.getString(R.string.expanded_battery_low)
             // A short warning: announced once per state, not again for every percent that follows.
             if (!autoExpand && title == lastBatteryTitle) return
             lastBatteryPct = batteryPct
@@ -314,7 +347,7 @@ class SystemEventReceiver(
                 IslandNotification(
                     key = "system_battery",
                     packageName = "com.android.systemui",
-                    appName = "System",
+                    appName = context.getString(R.string.ui_app_system),
                     title = title,
                     text = "$batteryPct%",
                     category = "battery_low",
@@ -352,7 +385,7 @@ class SystemEventReceiver(
             notificationRepository.removeNotification("system_battery")
             return
         }
-        val title = if (isFull) "Fully Charged" else "Plugged in"
+        val title = if (isFull) context.getString(R.string.demo_fully_charged) else context.getString(R.string.ev_battery_plugged_in_short)
         val category = if (isFull) "battery_full" else "battery_plugged_in"
         val cooldownEvent = if (isFull) IslandEvent.FULLY_CHARGED else IslandEvent.PLUGGED_IN
 
@@ -365,7 +398,7 @@ class SystemEventReceiver(
             IslandNotification(
                 key = "system_battery",
                 packageName = "com.android.systemui",
-                appName = "System",
+                appName = context.getString(R.string.ui_app_system),
                 title = title,
                 text = "$batteryPct%",
                 category = category,

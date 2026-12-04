@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.agupta07505.smartisland.R
 
 /**
  * Pure state machine behind the network-speed fallback: it turns a stream of "bytes per second" samples into IDLE /
@@ -185,6 +186,15 @@ class TransferSpeedMonitor(
         return caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
     }
 
+    /** 保留测量结果与卡片时间，仅刷新已有卡片的自有说明。 */
+    fun refreshLabels() {
+        for (key in listOf(KEY_UPLOAD, KEY_DOWNLOAD)) repository.updateNotification(key) { card ->
+            card.copy(appName = context.getString(R.string.ui_app_network),
+                title = context.getString(if (card.isUpload) R.string.transfer_kind_uploading else R.string.transfer_kind_downloading),
+                text = context.getString(R.string.ui_network_activity))
+        }
+    }
+
     private fun postCard(phase: SpeedTracker.Phase, bytesPerSec: Long, now: Long) {
         val upload = phase == SpeedTracker.Phase.UPLOAD
         val key = if (upload) KEY_UPLOAD else KEY_DOWNLOAD
@@ -201,9 +211,9 @@ class TransferSpeedMonitor(
             IslandNotification(
                 key = key,
                 packageName = "com.android.systemui",
-                appName = "Network",
-                title = if (upload) "Uploading" else "Downloading",
-                text = "Network activity",
+                appName = context.getString(R.string.ui_app_network),
+                title = if (upload) context.getString(R.string.transfer_kind_uploading) else context.getString(R.string.transfer_kind_downloading),
+                text = context.getString(R.string.ui_network_activity),
                 timeMillis = cardStartedAt,
                 category = "progress",
                 mode = IslandMode.DownloadUpload,

@@ -11,6 +11,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SentReplyTest {
+    @Test fun localizedPrefixKeepsOriginalMessageAndHistory() {
+        val result = card("Original").withSentReply("  好的  ", "你：")
+        assertEquals("你：好的", result.text)
+        assertEquals("Original\n你：好的", result.bigText)
+    }
+
     private fun card(text: String, big: String = "") = IslandNotification(
         key = "k", packageName = "p", appName = "a", title = "Sam", text = text, timeMillis = 0L, bigText = big
     )

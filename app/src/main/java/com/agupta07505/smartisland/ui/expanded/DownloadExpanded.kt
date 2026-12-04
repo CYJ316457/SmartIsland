@@ -36,11 +36,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandCommand
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.di.SmartIslandRepositories
@@ -69,7 +71,7 @@ fun DownloadExpanded(
         com.agupta07505.smartisland.model.TransferState.WAITING -> LocalIslandPalette.current.warning
         else -> baseAccent
     }
-    val badgeLabel = state.badge ?: kind.badge
+    val badgeLabel = stringResource(if (state.badgeRes != 0) state.badgeRes else kind.badgeRes)
     val containerBadgeBg = accentColor.copy(alpha = 0.2f)
 
     val progressFraction = remember(notification.progress, notification.progressMax) {
@@ -89,12 +91,13 @@ fun DownloadExpanded(
     }
 
     // Strip the duplicate percentage from the subtitle so it shows once, on the right.
-    val cleanSubtitle = remember(notification.text, kind) {
+    val kindBadge = stringResource(kind.badgeRes)
+    val cleanSubtitle = remember(notification.text, kindBadge) {
         notification.text
             .replace(Regex("""\s*[•·-]?\s*\d+%\s*"""), "")
             .replace(Regex("""\s*\d+%\s*[•·-]?\s*"""), "")
             .trim()
-            .ifBlank { "${kind.badge}..." }
+            .ifBlank { "$kindBadge..." }
     }
 
     Column(
@@ -165,7 +168,7 @@ fun DownloadExpanded(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = notification.title.ifBlank { kind.fallbackTitle },
+                    text = notification.title.ifBlank { stringResource(kind.fallbackTitleRes) },
                     color = LocalIslandPalette.current.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -273,7 +276,7 @@ fun DownloadExpanded(
         // Speed / ETA read from the notification, or the measured speed of an estimated card
         val detailLine = listOfNotNull(
             notification.transferDetail.takeIf { it.isNotBlank() },
-            "Estimated from network speed".takeIf { notification.isEstimatedTransfer }
+            context.getString(R.string.l10n_estimated_from_network_speed).takeIf { notification.isEstimatedTransfer }
         ).joinToString(" · ")
         if (detailLine.isNotBlank()) {
             Text(
@@ -301,7 +304,7 @@ fun DownloadExpanded(
                                 if (action.pendingIntent != null) {
                                     triggerAction(context, notification.packageName, action.pendingIntent, action.title, notification.contentIntent)
                                 } else {
-                                    Toast.makeText(context, "Clicked: ${action.title}", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.l10n_clicked_1_s, action.title), Toast.LENGTH_SHORT).show()
                                 }
                                 val repo = SmartIslandRepositories.notificationRepository(context)
                                 repo.removeNotification(notification.key)

@@ -31,6 +31,17 @@ object LiveActivityParser {
     private val STATUS_STAGE_3 = listOf("arriving", "arrived", "reaching", "at location", "nearby", "delivered", "completed",
         "прибыл", "приехал", "доставлен", "llegando", "ha llegado", "entregado", "livré", "angekommen", "geliefert", "in arrivo", "consegnato", "已送达", "已到达", "司机已到", "配達完了", "배달 완료")
 
+    fun etaMinutes(text: String): String? {
+        Regex("""(\d+)\s*(?:分钟|分鐘|分)(?:后|後)?""").find(text)?.let { return it.groupValues[1] }
+        val matcher = ETA_PATTERN.matcher(text)
+        if (matcher.find()) return matcher.group(1)
+        // 独立m同时可能表示米：仅接受纯时长或明确的预计到达上下文。
+        Regex("""^\s*(\d+)\s*m\s*$""", RegexOption.IGNORE_CASE).matchEntire(text)
+            ?.let { return it.groupValues[1] }
+        return Regex("""\b(?:in|eta|remaining|arriving)\s*:?\s*(\d+)\s*m\b(?!\s*(?:away|ahead|distance)\b)""",
+            RegexOption.IGNORE_CASE).find(text)?.groupValues?.get(1)
+    }
+
     fun getBrandColor(packageName: String?): Long {
         return AppPackageCatalog.brandColor(packageName) ?: 0xFF38BDF8L
     }
@@ -55,11 +66,11 @@ object LiveActivityParser {
         val progress = extras.getInt(Notification.EXTRA_PROGRESS, 0)
         val progressMax = extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0)
 
-        val etaMatcher = ETA_PATTERN.matcher("$title $text")
+        val mins = etaMinutes("$title $text")
         var extractedMins: Float? = null
-        val etaText = if (etaMatcher.find()) {
-            val minsStr = etaMatcher.group(1)
-            extractedMins = minsStr?.toFloatOrNull()
+        val etaText = if (mins != null) {
+            val minsStr = mins
+            extractedMins = minsStr.toFloatOrNull()
             "$minsStr min"
         } else if (combinedContent.contains("arrived") || combinedContent.contains("reaching")) {
             "Arriving"

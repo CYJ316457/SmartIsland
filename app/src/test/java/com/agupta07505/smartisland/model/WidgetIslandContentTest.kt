@@ -13,8 +13,19 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.agupta07505.smartisland.R
 
 class WidgetIslandContentTest {
+    @org.junit.Test
+    fun durationAcceptsLocalizedUnitsWithoutChangingRounding() {
+        fun duration(ms: Long) = WidgetIslandContent.durationText(ms, "天", "时", "分", "不到1分")
+        org.junit.Assert.assertEquals("不到1分", duration(-1L))
+        org.junit.Assert.assertEquals("不到1分", duration(59_999L))
+        org.junit.Assert.assertEquals("42分", duration(42 * 60_000L + 59_000L))
+        org.junit.Assert.assertEquals("5时 12分", duration((5 * 60 + 12) * 60_000L))
+        org.junit.Assert.assertEquals("2时", duration(120 * 60_000L))
+        org.junit.Assert.assertEquals("1天 2时", duration(26 * 60 * 60_000L))
+    }
     private val now = 1_000_000_000L
     private val hour = 60 * 60 * 1000L
 
@@ -160,11 +171,11 @@ class WidgetIslandContentTest {
     @Test
     fun everyWeatherCodeHasAName() {
         listOf(0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99, 1234).forEach {
-            assertTrue(WidgetIslandContent.weatherName(it, true).isNotBlank())
+            assertTrue(WidgetIslandContent.weatherNameRes(it, true) != 0)
         }
-        assertEquals("Sunny", WidgetIslandContent.weatherName(0, true))
-        assertEquals("Clear", WidgetIslandContent.weatherName(0, false))
-        assertEquals("Rainy", WidgetIslandContent.weatherName(63, true))
+        assertEquals(R.string.weather_name_sunny, WidgetIslandContent.weatherNameRes(0, true))
+        assertEquals(R.string.weather_name_mostly_clear, WidgetIslandContent.weatherNameRes(0, false))
+        assertEquals(R.string.weather_name_rainy, WidgetIslandContent.weatherNameRes(63, true))
     }
 
     @Test
