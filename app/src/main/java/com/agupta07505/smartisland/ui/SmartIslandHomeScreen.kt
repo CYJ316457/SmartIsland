@@ -79,20 +79,15 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.FontDownload
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Widgets
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import com.agupta07505.smartisland.ui.glass.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import com.agupta07505.smartisland.ui.glass.LocalGlassDark
 import com.agupta07505.smartisland.ui.glass.LocalLiquidGlass
@@ -101,7 +96,6 @@ import com.agupta07505.smartisland.ui.glass.glassEdge
 import com.agupta07505.smartisland.ui.glass.Switch
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import com.agupta07505.smartisland.ui.components.CollapsibleCard
 import androidx.compose.runtime.Composable
@@ -124,13 +118,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -243,34 +234,6 @@ fun SmartIslandHomeScreen(
 
     val settings by resolvedRepository.settings.collectAsStateWithLifecycle(initialValue = SmartIslandSettings.Default)
     val scope = rememberCoroutineScope()
-
-    var showWelcomeDialog by rememberSaveable { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        if (!resolvedRepository.isWelcomeDialogShown()) {
-            showWelcomeDialog = true
-        }
-    }
-
-    var showTour by rememberSaveable { mutableStateOf(false) }
-
-    if (showWelcomeDialog) {
-        WelcomeDialog(
-            onDismiss = {
-                showWelcomeDialog = false
-                scope.launch { resolvedRepository.setWelcomeDialogShown(true) }
-            },
-            onTakeTour = {
-                showWelcomeDialog = false
-                showTour = true
-                scope.launch { resolvedRepository.setWelcomeDialogShown(true) }
-            }
-        )
-    }
-
-    if (showTour) {
-        com.agupta07505.smartisland.ui.sections.NewUserTour(settings = settings, onFinish = { showTour = false })
-    }
 
     var overlayGranted by remember { mutableStateOf(isAccessibilityServiceEnabled(context)) }
     var notificationGranted by remember { mutableStateOf(isNotificationListenerEnabled(context)) }
@@ -1483,162 +1446,6 @@ private fun isBatteryOptimizationIgnored(context: Context): Boolean {
     if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) return true
     val pm = context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
     return pm?.isIgnoringBatteryOptimizations(context.packageName) ?: true
-}
-
-@Composable
-private fun WelcomeDialog(
-    onDismiss: () -> Unit,
-    onTakeTour: () -> Unit
-) {
-    val context = LocalContext.current
-    val appIcon = remember(context) {
-        runCatchingLogged("WelcomeDialog", "Failed to get app icon") {
-            val drawable = context.packageManager.getApplicationIcon(context.packageName)
-            val width = drawable.intrinsicWidth.takeIf { it > 0 } ?: 144
-            val height = drawable.intrinsicHeight.takeIf { it > 0 } ?: 144
-            val bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
-            val canvas = android.graphics.Canvas(bitmap)
-            drawable.setBounds(0, 0, width, height)
-            drawable.draw(canvas)
-            bitmap.asImageBitmap()
-        }
-    }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .padding(16.dp),
-            shape = RoundedCornerShape(26.dp),
-            // Fully opaque: the glass theme makes `surface` translucent, which left this dialog hard to read.
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 1f)
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                if (appIcon != null) {
-                    Image(
-                        bitmap = appIcon,
-                        contentDescription = stringResource(R.string.ui_app_logo_desc),
-                        modifier = Modifier
-                            .size(68.dp)
-                            .clip(RoundedCornerShape(18.dp))
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(68.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = RoundedCornerShape(18.dp)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("SI", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-
-                Text(
-                    text = stringResource(R.string.welcome_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-
-                Text(
-                    text = stringResource(R.string.welcome_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 20.sp
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Button(
-                    onClick = {
-                        runCatchingLogged("WelcomeDialog", "Failed to open GitHub link") {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/agupta07505/SmartIsland")))
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary
-                    )
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Star,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.onSecondary
-                        )
-                        Text(
-                            stringResource(R.string.star_on_github),
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondary
-                        )
-                    }
-                }
-
-                OutlinedButton(
-                    onClick = {
-                        runCatchingLogged("WelcomeDialog", "Failed to open Telegram link") {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://telegram.me/SmartIslandApp")))
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.People,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            stringResource(R.string.join_telegram),
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-
-                ElevatedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.elevatedButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Text(stringResource(R.string.btn_get_started), fontWeight = FontWeight.Bold)
-                }
-
-                TextButton(onClick = onTakeTour, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.ui_tour_gestures), fontWeight = FontWeight.SemiBold)
-                }
-            }
-        }
-    }
 }
 
 private fun isBluetoothConnectPermissionGranted(context: Context): Boolean {
