@@ -92,6 +92,8 @@
     <string name="card_gestures_guide_desc">Gesture guide, tour &amp; swipe actions</string>
     <string name="card_gestures_guide_status">Guide</string>
     <string name="card_permissions_setup_title">Permissions</string>
+    <string name="show_in_system_recents">Show Smart Island in Recents</string>
+    <string name="show_in_system_recents_desc">When off, you can still open Smart Island from its app icon.</string>
     <string name="card_permissions_setup_desc">Accessibility, notification access &amp; battery</string>
     <string name="card_permissions_setup_status_all">All Granted</string>
     <string name="card_about_app_title">About</string>

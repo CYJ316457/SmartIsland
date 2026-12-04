@@ -15,6 +15,18 @@ import org.junit.Test
 
 class SmartIslandSettingsTest {
     @Test
+    fun systemRecentsVisibilitySurvivesBackupAndDefaultsToVisible() {
+        assertTrue(SmartIslandSettings.Default.showInSystemRecents)
+        assertTrue(SmartIslandSettings.fromJson("{}").showInSystemRecents)
+        assertTrue(SmartIslandSettings.fromJson("""{"settings":{"themeMode":"dark"}}""").showInSystemRecents)
+        assertFalse(SmartIslandSettings.fromJson("""{"showInSystemRecents":false}""").showInSystemRecents)
+
+        val hidden = SmartIslandSettings.Default.copy(showInSystemRecents = false)
+        assertFalse(SmartIslandSettings.fromJson(hidden.toJson()).showInSystemRecents)
+        assertTrue(SmartIslandSettings.fromJson(SmartIslandSettings.Default.toJson()).showInSystemRecents)
+    }
+
+    @Test
     fun testDefaultSettings() {
         val settings = SmartIslandSettings.Default
         assertEquals(false, settings.enabled)

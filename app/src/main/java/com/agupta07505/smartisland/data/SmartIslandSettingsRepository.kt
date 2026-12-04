@@ -118,6 +118,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val AppFaceIdStyle = stringPreferencesKey("app_face_id_style")
         val FingerprintAnimationEnabled = booleanPreferencesKey("fingerprint_animation_enabled")
         val ThemeMode = stringPreferencesKey("theme_mode")
+        val ShowInSystemRecents = booleanPreferencesKey("show_in_system_recents")
         val LiquidGlassTheme = booleanPreferencesKey("liquid_glass_theme")
         val MaterialYou = booleanPreferencesKey("material_you")
         val AccentColor = longPreferencesKey("accent_color")
@@ -426,6 +427,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
                 appFaceIdStyle = prefs[Keys.AppFaceIdStyle]?.takeIf { it in setOf("square", "cutout", "square_tick") } ?: defaults.appFaceIdStyle,
                 fingerprintAnimationEnabled = prefs[Keys.FingerprintAnimationEnabled] ?: defaults.fingerprintAnimationEnabled,
                 themeMode = prefs[Keys.ThemeMode] ?: defaults.themeMode,
+                showInSystemRecents = prefs[Keys.ShowInSystemRecents] ?: defaults.showInSystemRecents,
                 liquidGlassTheme = prefs[Keys.LiquidGlassTheme] ?: defaults.liquidGlassTheme,
                 materialYou = prefs[Keys.MaterialYou] ?: defaults.materialYou,
                 accentColor = validColor(prefs[Keys.AccentColor], defaults.accentColor),
@@ -1239,6 +1241,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
     suspend fun setThemeMode(value: String) = editSafely {
         it[Keys.ThemeMode] = value
     }
+    suspend fun setShowInSystemRecents(value: Boolean) = editSafely { it[Keys.ShowInSystemRecents] = value }
     suspend fun setLiquidGlassTheme(value: Boolean) = editSafely { it[Keys.LiquidGlassTheme] = value }
     suspend fun setMaterialYou(value: Boolean) = editSafely { it[Keys.MaterialYou] = value }
     suspend fun setAccentColor(value: Long) = editSafely {
@@ -1509,6 +1512,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.AppFaceIdStyle] = settings.appFaceIdStyle
         prefs[Keys.FingerprintAnimationEnabled] = settings.fingerprintAnimationEnabled
         prefs[Keys.ThemeMode] = settings.themeMode
+        prefs[Keys.ShowInSystemRecents] = settings.showInSystemRecents
         prefs[Keys.LiquidGlassTheme] = settings.liquidGlassTheme
         prefs[Keys.MaterialYou] = settings.materialYou
         prefs[Keys.AccentColor] = validColor(settings.accentColor, SmartIslandSettings.Default.accentColor)

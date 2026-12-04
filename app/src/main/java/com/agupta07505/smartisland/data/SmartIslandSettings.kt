@@ -114,6 +114,7 @@ data class SmartIslandSettings(
     val appFaceIdStyle: String = "square_tick",
     /** Whether a fingerprint unlock plays the fingerprint scan animation (lock screen and app prompts). */
     val fingerprintAnimationEnabled: Boolean = true,
+    val showInSystemRecents: Boolean = true,
     /** App theme: "system" (follow the phone), "light" or "dark". */
     val themeMode: String = "system",
     /** App theme: the liquid glass look (translucent glass panels over a soft colour backdrop). Off gives the flat Material 3 look. */
@@ -521,6 +522,7 @@ data class SmartIslandSettings(
         settingsObj.put("appFaceIdStyle", appFaceIdStyle)
         settingsObj.put("fingerprintAnimationEnabled", fingerprintAnimationEnabled)
         settingsObj.put("themeMode", themeMode)
+        settingsObj.put("showInSystemRecents", showInSystemRecents)
         settingsObj.put("liquidGlassTheme", liquidGlassTheme)
         settingsObj.put("materialYou", materialYou)
         settingsObj.put("accentColor", accentColor)
@@ -960,6 +962,7 @@ data class SmartIslandSettings(
                 appFaceIdEnabled = obj.optBoolean("appFaceIdEnabled", defaults.appFaceIdEnabled),
                 appFaceIdStyle = obj.optString("appFaceIdStyle", defaults.appFaceIdStyle).takeIf { it in setOf("square", "cutout", "square_tick") } ?: defaults.appFaceIdStyle,
                 fingerprintAnimationEnabled = obj.optBoolean("fingerprintAnimationEnabled", defaults.fingerprintAnimationEnabled),
+                showInSystemRecents = obj.optBoolean("showInSystemRecents", defaults.showInSystemRecents),
                 themeMode = obj.optString("themeMode", defaults.themeMode).takeIf { it in setOf("system", "light", "dark") } ?: defaults.themeMode,
                 liquidGlassTheme = obj.optBoolean("liquidGlassTheme", defaults.liquidGlassTheme),
                 materialYou = obj.optBoolean("materialYou", defaults.materialYou),

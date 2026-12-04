@@ -99,6 +99,8 @@ import com.agupta07505.smartisland.ui.glass.LocalLiquidGlass
 import com.agupta07505.smartisland.ui.glass.ThemedBackdrop
 import com.agupta07505.smartisland.ui.glass.glassEdge
 import com.agupta07505.smartisland.ui.glass.Switch
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import com.agupta07505.smartisland.ui.components.CollapsibleCard
@@ -550,6 +552,9 @@ fun SmartIslandHomeScreen(
                                 onThemeModeChange = { mode ->
                                     scope.launch { resolvedRepository.setThemeMode(mode) }
                                 },
+                                onSystemRecentsChange = { visible ->
+                                    scope.launch { resolvedRepository.setShowInSystemRecents(visible) }
+                                },
                                 onLiquidGlassChange = { on -> scope.launch { resolvedRepository.setLiquidGlassTheme(on) } },
                                 onMaterialYouChange = { on -> scope.launch { resolvedRepository.setMaterialYou(on) } },
                                 onAccentChange = { argb -> scope.launch { resolvedRepository.setAccentColor(argb) } },
@@ -893,6 +898,7 @@ private fun SettingsOverviewSection(
     notificationGranted: Boolean,
     batteryIgnored: Boolean,
     onThemeModeChange: (String) -> Unit,
+    onSystemRecentsChange: (Boolean) -> Unit,
     onLiquidGlassChange: (Boolean) -> Unit,
     onMaterialYouChange: (Boolean) -> Unit,
     onAccentChange: (Long) -> Unit,
@@ -913,6 +919,37 @@ private fun SettingsOverviewSection(
                 statusColor = if (canEnable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary,
                 onClick = { onNavigateTo(FeatureDetailSection.PermissionsCenter) }
             )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .glassEdge(RoundedCornerShape(14.dp), glass = LocalLiquidGlass.current, dark = LocalGlassDark.current)
+                    .searchAnchor("settings.system_recents")
+                    .toggleable(
+                        value = settings.showInSystemRecents,
+                        role = Role.Switch,
+                        onValueChange = onSystemRecentsChange
+                    )
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.show_in_system_recents),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = stringResource(R.string.show_in_system_recents_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(checked = settings.showInSystemRecents, onCheckedChange = null)
+            }
 
             FeatureStudioNavigationCard(
                 title = stringResource(R.string.card_backup_restore_title),

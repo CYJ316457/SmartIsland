@@ -7,11 +7,19 @@
 
 package com.agupta07505.smartisland
 
+import android.app.ActivityManager
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.INotificationRepository
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
@@ -36,6 +44,13 @@ class MainActivity : ComponentActivity() {
         requestedSection = intent?.getStringExtra(com.agupta07505.smartisland.util.UtilityActions.EXTRA_OPEN_SECTION)
         SystemServiceRecovery.requestRecovery(this)
 
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                settingsRepository.settings.map { it.showInSystemRecents }
+                    .distinctUntilChanged().collect { applySystemRecentsVisibility(it) }
+            }
+        }
+
         setContent {
             val themeSettings by settingsRepository.settings.collectAsStateWithLifecycle(
                 initialValue = SmartIslandSettings.Default
@@ -52,6 +67,22 @@ class MainActivity : ComponentActivity() {
                     openSection = requestedSection,
                     onOpenSectionHandled = { requestedSection = null }
                 )
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION") // RecentTaskInfo.id is available on API 26–28 as well.
+    private fun applySystemRecentsVisibility(visible: Boolean) {
+        val manager = getSystemService(ActivityManager::class.java) ?: return
+        for (task in manager.appTasks) {
+            try {
+                if (task.taskInfo.id == taskId) {
+                    task.setExcludeFromRecents(!visible)
+                    return
+                }
+            } catch (e: IllegalArgumentException) {
+                // A task may have been removed since appTasks was read.
+                Log.d("MainActivity", "Task no longer available", e)
             }
         }
     }

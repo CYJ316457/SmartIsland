@@ -94,6 +94,8 @@
     <string name="card_gestures_guide_desc">手势说明、新手引导与滑动操作</string>
     <string name="card_gestures_guide_status">指南</string>
     <string name="card_permissions_setup_title">权限</string>
+    <string name="show_in_system_recents">在系统最近任务中显示智能岛</string>
+    <string name="show_in_system_recents_desc">关闭后，仍可从桌面图标打开智能岛。</string>
     <string name="card_permissions_setup_desc">无障碍、通知使用权与电池</string>
     <string name="card_permissions_setup_status_all">已全部授予</string>
     <string name="card_about_app_title">关于</string>

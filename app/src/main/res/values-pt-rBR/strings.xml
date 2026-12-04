@@ -86,6 +86,8 @@
     <string name="card_gestures_guide_desc">Guia de gestos, passeio e ações de furto</string>
     <string name="card_gestures_guide_status">Guia</string>
     <string name="card_permissions_setup_title">Permissões</string>
+    <string name="show_in_system_recents">Mostrar Ilha Inteligente nos aplicativos recentes</string>
+    <string name="show_in_system_recents_desc">Mesmo com a opção desativada, você pode abrir o aplicativo pelo ícone.</string>
     <string name="card_permissions_setup_desc">Acessibilidade, acesso à notificação e bateria</string>
     <string name="card_permissions_setup_status_all">Tudo Concedido</string>
     <string name="card_about_app_title">Sobre</string>

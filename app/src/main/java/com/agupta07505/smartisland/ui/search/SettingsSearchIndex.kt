@@ -190,6 +190,11 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
         "settings.theme", str(R.string.l10n_theme), SearchTarget.Tab(StudioTab.Settings), settingsTab,
         Icons.Rounded.Settings, "", listOf("theme", "dark", "light", "system", "mode", "night", "appearance")
     )
+    add(
+        "settings.system_recents", str(R.string.show_in_system_recents), SearchTarget.Tab(StudioTab.Settings), settingsTab,
+        Icons.Rounded.Settings, str(R.string.show_in_system_recents_desc),
+        listOf("recents", "recent apps", "task manager", "任务管理器", "多任务", "隐藏任务卡片"), "settings.system_recents"
+    )
 
     val np = detail(FeatureDetailSection.NotificationRules)
     fun npToggle(key: String, title: Int, desc: Int, keywords: List<String>) =
