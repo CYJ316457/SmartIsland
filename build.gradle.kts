@@ -7,6 +7,9 @@
 
 buildscript {
     repositories {
+        // 阿里云镜像优先，官方仓库兜底（镜像同步有延迟时新包仍可解析）
+        maven("https://maven.aliyun.com/repository/google")
+        maven("https://maven.aliyun.com/repository/central")
         google()
         mavenCentral()
     }
