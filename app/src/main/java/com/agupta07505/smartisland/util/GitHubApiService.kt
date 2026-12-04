@@ -64,7 +64,7 @@ data class GitHubRepoStats(
 
 object GitHubApiService {
 
-    private const val REPO_OWNER = "agupta07505"
+    private const val REPO_OWNER = "CYJ316457"
     private const val REPO_NAME = "SmartIsland"
     private const val BASE_URL = "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME"
     private const val CONNECT_TIMEOUT_MS = 6000
